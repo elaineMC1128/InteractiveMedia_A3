@@ -3,311 +3,218 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Glitch Studio Pro - Image Uploader</title>
+    <title>Memory Radiance - Interactive Empathy Project</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-family: 'Georgia', serif;
         }
 
         body {
-            background-color: #0a0a0c;
-            color: #fff;
+            background-color: #0c0d12;
+            color: #d1d5db;
             display: flex;
             height: 100vh;
             overflow: hidden;
         }
 
-        /* --- 1. SIDEBAR CONTROLS --- */
-        #sidebar {
-            width: 320px;
-            background-color: #121216;
-            border-right: 1px solid #23232a;
-            padding: 30px 20px;
+        /* --- 1. 左侧故事引导 HUD --- */
+        #story-panel {
+            width: 340px;
+            background: linear-gradient(180deg, #11131c 0%, #0c0d12 100%);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 40px 30px;
             display: flex;
             flex-direction: column;
-            gap: 22px;
+            justify-content: space-between;
             z-index: 10;
         }
 
         h2 {
-            font-size: 1.1rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: #ff0055;
-            text-shadow: 0 0 10px rgba(255, 0, 85, 0.5);
+            font-size: 1.4rem;
+            font-weight: normal;
+            letter-spacing: 1px;
+            color: #f3f4f6;
+            line-height: 1.4;
         }
 
-        .desc {
-            font-size: 0.8rem;
-            color: #8e8e9f;
+        .subtitle {
+            font-size: 0.75rem;
+            font-family: monospace;
+            color: #6b7280;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        #narrative-text {
+            font-size: 0.95rem;
+            color: #9ca3af;
+            line-height: 1.8;
+            font-style: italic;
+            min-height: 120px;
+            border-left: 2px solid #374151;
+            padding-left: 15px;
+            margin-top: 30px;
+            transition: all 0.5s ease;
+        }
+
+        .hud-footer {
+            font-size: 0.75rem;
+            color: #4b5563;
             line-height: 1.6;
         }
 
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #a1a1b5;
-        }
-
-        select {
-            background-color: #1c1c24;
-            color: #fff;
-            border: 1px solid #343442;
-            padding: 10px;
-            border-radius: 4px;
-            cursor: pointer;
-            outline: none;
-            font-size: 0.9rem;
-        }
-        select:focus { border-color: #00ffcc; }
-
-        /* 隐藏原生简陋的 file input，用 label 包装成高级按钮 */
-        .file-upload-btn {
-            background-color: #00ffcc;
-            color: #0a0a0c;
-            border: none;
-            padding: 12px;
-            border-radius: 4px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 0.8rem;
-            text-align: center;
-            display: block;
-        }
-        .file-upload-btn:hover {
-            background-color: #33ffdd;
-            box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
-        }
-
-        .btn-reset {
-            background-color: #252530;
-            color: #fff;
-            border: 1px solid #343442;
-            padding: 12px;
-            border-radius: 4px;
-            font-weight: bold;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 0.8rem;
-            transition: background-color 0.2s;
-        }
-        .btn-reset:hover { background-color: #343442; }
-
-        /* --- 2. WORKSPACE --- */
+        /* --- 2. 中央画布工作区 --- */
         #workspace {
             flex-grow: 1;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 40px;
+            background: radial-gradient(circle, #161924 0%, #090a0f 100%);
             position: relative;
-            background: radial-gradient(circle, #181822 0%, #0a0a0c 100%);
+            gap: 50px;
         }
 
-        #glitch-canvas {
-            max-width: 100%;
-            max-height: 100%;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
-            cursor: crosshair;
-            border: 1px solid #23232a;
-            display: none; /* 初始没图片时隐藏 */
+        /* 记忆画卷（被损坏的画布背景） */
+        #memory-canvas-box {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.7);
+            border-radius: 4px;
+            overflow: hidden;
+            background-image: url('https://i.pinimg.com/1200x/1e/ff/fd/1efffd10f95626a817b7c0ca85d0de48.jpg');
+            background-size: cover;
+            background-position: center;
+            /* 核心黑白滤镜：象征麻木、遗忘的初始状态 */
+            filter: grayscale(100%) brightness(40%);
+            transition: filter 1.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        #placeholder-text {
-            color: #4f4f66;
-            font-size: 1.2rem;
-            border: 2px dashed #23232a;
-            padding: 60px;
+        /* 当所有碎片集齐，全图复苏的华丽高光状态 */
+        #memory-canvas-box.fully-restored {
+            filter: grayscale(0%) brightness(100%) !important;
+        }
+
+        /* 覆盖在画卷上的拖拽目标卡槽（Slots） */
+        .target-slot {
+            position: absolute;
+            border: 1px dashed rgba(255, 255, 255, 0.3);
+            background: rgba(0, 0, 0, 0.4);
             border-radius: 8px;
-            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
         }
+        .target-slot::before {
+            content: 'RECALL';
+            font-size: 0.65rem;
+            font-family: monospace;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* 当碎片正确拖入并激活时的局部复苏层 */
+        .reclaimed-zone {
+            position: absolute;
+            background-size: 500px 500px; /* 强制匹配母体画布尺寸 */
+            background-image: url('https://i.pinimg.com/1200x/1e/ff/fd/1efffd10f95626a817b7c0ca85d0de48.jpg');
+            background-position: center;
+            border-radius: 8px;
+            box-shadow: 0 0 25px rgba(255,255,255,0.15);
+            animation: bloom 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes bloom {
+            0% { transform: scale(0.6); opacity: 0; filter: brightness(2); }
+            100% { transform: scale(1); opacity: 1; filter: brightness(1); }
+        }
+
+        /* Drag Enter 时的易用性引导反馈 */
+        .target-slot.drag-over {
+            border-color: #fcd34d;
+            background: rgba(252, 211, 77, 0.15);
+            transform: scale(1.03);
+        }
+
+        /* 定位具体的记忆断裂点 */
+        #slot-1 { top: 60px; left: 80px; width: 140px; height: 110px; }
+        #slot-2 { top: 280px; left: 260px; width: 160px; height: 140px; }
+
+        /* --- 3. 右侧散落的彩色记忆碎片托盘 --- */
+        #fragments-tray {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* 情感碎片基础样式 */
+        .fragment-item {
+            width: 110px;
+            height: 110px;
+            border-radius: 8px;
+            cursor: grab;
+            border: 2px solid rgba(255,255,255,0.1);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            background-size: 500px 500px; /* 同样匹配原图投影，只截取一部分作为线索 */
+            background-image: url('https://i.pinimg.com/1200x/1e/ff/fd/1efffd10f95626a817b7c0ca85d0de48.jpg');
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .fragment-item:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(252, 211, 77, 0.2);
+            border-color: rgba(252, 211, 77, 0.4);
+        }
+        .fragment-item:active { cursor: grabbing; }
+
+        /* 让右侧碎片各自展示原本绚丽的局部色彩作为提示线索 */
+        #frag-1 { background-position: -80px -60px; }
+        #frag-2 { background-position: -260px -280px; }
     </style>
 </head>
 <body>
 
-    <div id="sidebar">
+    <div id="story-panel">
         <div>
-            <h2>Glitch Studio v2</h2>
-            <p class="desc" style="margin-top: 5px;">Pixel Destruction Sandbox</p>
+            <h2>Memory Radiance</h2>
+            <p class="subtitle">An Interactive Reclamation</p>
+            
+            <p id="narrative-text">
+                "The room is quiet. The screen is loud. The world has felt numb for so long. Drag the colorful fragments back into the void to remember what mattered..."
+            </p>
         </div>
 
-        <div class="control-group">
-            <label>1. Load Asset</label>
-            <label for="image-loader" class="file-upload-btn">📁 Upload Image</label>
-            <input type="file" id="image-loader" accept="image/*" style="display: none;">
-        </div>
-
-        <div class="control-group">
-            <label for="effect-style">2. Glitch Geometry</label>
-            <select id="effect-style">
-                <option value="square">Block Displacement (方块)</option>
-                <option value="circle">Organic Scanner (圆形)</option>
-                <option value="slice">Horizontal Slice (横向切片)</option>
-            </select>
-        </div>
-
-        <div class="control-group">
-            <label for="glitch-size">3. Brush Size</label>
-            <select id="glitch-size">
-                <option value="60">Medium (60px)</option>
-                <option value="30">Small (30px)</option>
-                <option value="120">Large (120px)</option>
-                <option value="200">Extreme (200px)</option>
-            </select>
-        </div>
-
-        <div class="control-group" style="margin-top: 10px;">
-            <button id="reset-btn" class="btn-reset">Reset Canvas</button>
-        </div>
-
-        <div class="desc" style="margin-top: auto; border-top: 1px solid #23232a; padding-top: 15px; font-size: 0.7rem;">
-            <b>Workflow:</b><br>
-            Upload any photo. Click anywhere on the image to slice and displace pixels. Every click distorts the data downstream.
+        <div class="hud-footer">
+            <p>Designed for Digital Media Prototyping.</p>
+            <p style="margin-top: 5px; font-family: monospace; color: #4b5563;">NO_EXTERNAL_LIBRARIES_USED</p>
         </div>
     </div>
 
     <div id="workspace">
-        <div id="placeholder-text">Please upload an image to start...</div>
-        <canvas id="glitch-canvas"></canvas>
+        
+        <div id="memory-canvas-box" id="main-canvas">
+            <div class="target-slot" id="slot-1" data-accept="frag-1"></div>
+            <div class="target-slot" id="slot-2" data-accept="frag-2"></div>
+        </div>
+
+        <div id="fragments-tray">
+            <div class="fragment-item" id="frag-1" draggable="true" data-id="frag-1"></div>
+            <div class="fragment-item" id="frag-2" draggable="true" data-id="frag-2"></div>
+        </div>
+
     </div>
 
     <script>
-        const canvas = document.getElementById('glitch-canvas');
-        const ctx = canvas.getContext('2d');
-        const imageLoader = document.getElementById('image-loader');
-        const placeholder = document.getElementById('placeholder-text');
-        
-        const effectStyle = document.getElementById('effect-style');
-        const glitchSize = document.getElementById('glitch-size');
-        const resetBtn = document.getElementById('reset-btn');
+        const canvasBox = document.getElementById('memory-canvas-box');
+        const narrativeText = document.getElementById('narrative-text');
+        const fragments = document.querySelectorAll('.fragment-item');
+        const slots = document.querySelectorAll('.target-slot');
 
-        let loadedImage = null; // 储存当前上传的图片对象
-
-        // ==========================================
-        // 核心技术点：本地图片加载与 FileReader 异步处理
-        // ==========================================
-        imageLoader.addEventListener('change', handleImageUpload);
-
-        function handleImageUpload(e) {
-            const reader = new FileReader();
-            
-            reader.onload = function(event) {
-                loadedImage = new Image();
-                loadedImage.onload = function() {
-                    // 图片加载完，初始化 Canvas 大小
-                    canvas.width = loadedImage.width;
-                    canvas.height = loadedImage.height;
-                    ctx.drawImage(loadedImage, 0, 0);
-                    
-                    // 切换界面显示状态
-                    placeholder.style.display = 'none';
-                    canvas.style.display = 'block';
-                };
-                // 将读取到的 Base64 数据赋予图片源
-                loadedImage.src = event.target.result;
-            };
-            
-            if(e.target.files[0]) {
-                reader.readAsDataURL(e.target.files[0]);
-            }
-        }
-
-        // ==========================================
-        // 核心交互：Click 坐标捕获
-        // ==========================================
-        canvas.addEventListener('click', function(e) {
-            if (!loadedImage) return;
-
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-
-            const clickX = (e.clientX - rect.left) * scaleX;
-            const clickY = (e.clientY - rect.top) * scaleY;
-
-            const style = effectStyle.value;
-            const size = parseInt(glitchSize.value, 10);
-
-            applyGlitchEffect(clickX, clickY, style, size);
-        });
-
-        // ==========================================
-        // 核心算法：底层像素解构与色差重绘
-        // ==========================================
-        function applyGlitchEffect(x, y, style, size) {
-            const srcX = Math.max(0, x - size / 2);
-            const srcY = Math.max(0, y - size / 2);
-            const width = Math.min(size, canvas.width - srcX);
-            const height = Math.min(size, canvas.height - srcY);
-
-            if (width <= 0 || height <= 0) return;
-
-            // 获取本地像素数据（此时绝不会触发 CORS 跨域报错）
-            const imgData = ctx.getImageData(srcX, srcY, width, height);
-            const data = imgData.data;
-
-            // RGB Shift 色彩偏移算法
-            for (let i = 0; i < data.length; i += 4) {
-                if (i + 12 < data.length) {
-                    data[i] = data[i + 12];     // 替换红色通道
-                    data[i + 2] = data[i + 4];  // 替换蓝色通道
-                }
-            }
-
-            // 创建离屏 Canvas 用于形态掩模
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = width;
-            tempCanvas.height = height;
-            const tempCtx = tempCanvas.getContext('2d');
-            tempCtx.putImageData(imgData, 0, 0);
-
-            // 产生随机错位位移
-            const offsetX = (Math.random() - 0.5) * 40;
-            const offsetY = (Math.random() - 0.5) * 20;
-            const destX = srcX + offsetX;
-            const destY = srcY + offsetY;
-
-            ctx.save();
-            ctx.beginPath();
-            
-            if (style === 'circle') {
-                ctx.arc(destX + width/2, destY + height/2, width/2, 0, Math.PI * 2);
-                ctx.clip();
-            } else if (style === 'slice') {
-                ctx.rect(0, destY + height/3, canvas.width, height/3);
-                ctx.clip();
-            }
-
-            // 绘制回主画布
-            if (style === 'slice') {
-                ctx.drawImage(tempCanvas, 0, destY, canvas.width, height/3);
-            } else {
-                ctx.drawImage(tempCanvas, destX, destY);
-            }
-
-            ctx.restore();
-        }
-
-        // 重置按钮
-        resetBtn.addEventListener('click', () => {
-            if (loadedImage) {
-                ctx.drawImage(loadedImage, 0, 0);
-            }
-        });
-    </script>
-</body>
-</html>
+        // 记忆自述的文学数据库（反馈内容）
+        const memoryDatabase = {
+            'frag-1': "“那年夏天的午后，风里夹杂着咸咸的海盐味。我们没有掏出手机去刷那些毫无意义的短视频，只是坐在堤坝上，漫无目的地聊了很久很久……”",
+            'frag-2': "“祖母的老式厨房里，永远弥漫着炖苹果和肉桂的香气。那种温度是冰冷的电子屏幕永远无法模拟的。你突然想起来，你曾经被那样笨拙而深厚地爱过。”",
+            'all': "“光芒重新汇聚。当你选择放下数字噪音、直面真实的内心时，那些干瘪、麻木的
