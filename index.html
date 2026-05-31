@@ -3,137 +3,221 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Glitch Studio Pro - Image Uploader</title>
+    <title>Artistic PCB Restoration - Prototype</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-family: 'Courier New', Courier, monospace;
         }
 
         body {
-            background-color: #0a0a0c;
-            color: #fff;
+            background-color: #05070c;
+            color: #4ade80;
             display: flex;
             height: 100vh;
             overflow: hidden;
         }
 
-        /* --- 1. SIDEBAR CONTROLS --- */
+        /* --- 1. SIDEBAR COMPONENT PALETTE --- */
         #sidebar {
             width: 320px;
-            background-color: #121216;
-            border-right: 1px solid #23232a;
+            background-color: #090d16;
+            border-right: 2px solid #1e293b;
             padding: 30px 20px;
             display: flex;
             flex-direction: column;
-            gap: 22px;
+            gap: 25px;
             z-index: 10;
         }
 
         h2 {
-            font-size: 1.1rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: #ff0055;
-            text-shadow: 0 0 10px rgba(255, 0, 85, 0.5);
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            color: #fbbf24;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
         }
 
         .desc {
             font-size: 0.8rem;
-            color: #8e8e9f;
+            color: #94a3b8;
             line-height: 1.6;
         }
 
-        .control-group {
+        .component-box {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 15px;
+            margin-top: 10px;
         }
 
-        label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #a1a1b5;
-        }
-
-        select {
-            background-color: #1c1c24;
-            color: #fff;
-            border: 1px solid #343442;
-            padding: 10px;
-            border-radius: 4px;
-            cursor: pointer;
-            outline: none;
-            font-size: 0.9rem;
-        }
-        select:focus { border-color: #00ffcc; }
-
-        /* 隐藏原生简陋的 file input，用 label 包装成高级按钮 */
-        .file-upload-btn {
-            background-color: #00ffcc;
-            color: #0a0a0c;
-            border: none;
-            padding: 12px;
-            border-radius: 4px;
-            font-weight: bold;
-            cursor: pointer;
+        /* 工具栏可拖拽组件 */
+        .hardware-item {
+            background: #111827;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 15px;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            user-select: none;
             transition: all 0.2s;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 0.8rem;
-            text-align: center;
-            display: block;
         }
-        .file-upload-btn:hover {
-            background-color: #33ffdd;
-            box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+        .hardware-item:hover {
+            border-color: #fbbf24;
+            background: #1f2937;
         }
 
-        .btn-reset {
-            background-color: #252530;
-            color: #fff;
-            border: 1px solid #343442;
-            padding: 12px;
-            border-radius: 4px;
-            font-weight: bold;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 0.8rem;
-            transition: background-color 0.2s;
+        /* 纯 CSS 绘制的贴片元器件 */
+        .chip-ic {
+            width: 40px; height: 30px; background: #374151;
+            border-radius: 3px; position: relative; border: 1px solid #4b5563;
         }
-        .btn-reset:hover { background-color: #343442; }
+        /* IC 芯片引脚 */
+        .chip-ic::before, .chip-ic::after {
+            content: ''; position: absolute; width: 6px; height: 3px; background: #9ca3af;
+        }
+        .chip-ic::before { top: 6px; left: -6px; box-shadow: 0 12px #9ca3af; }
+        .chip-ic::after { top: 6px; right: -6px; box-shadow: 0 12px #9ca3af; }
 
-        /* --- 2. WORKSPACE --- */
-        #workspace {
+        .chip-jumper {
+            width: 40px; height: 10px; background: #b45309; border-radius: 2px; position: relative;
+        }
+        .chip-jumper::before, .chip-jumper::after {
+            content: ''; position: absolute; width: 6px; height: 6px; background: #f59e0b; border-radius: 50%; top: 2px;
+        }
+        .chip-jumper::before { left: 2px; }
+        .chip-jumper::after { right: 2px; }
+
+
+        /* --- 2. ARTISTIC PCB CANVAS (黑金艺术电路板) --- */
+        #pcb-container {
             flex-grow: 1;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 40px;
             position: relative;
-            background: radial-gradient(circle, #181822 0%, #0a0a0c 100%);
+            background: radial-gradient(circle, #0f172a 0%, #05070c 100%);
         }
 
-        #glitch-canvas {
-            max-width: 100%;
-            max-height: 100%;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
-            cursor: crosshair;
-            border: 1px solid #23232a;
-            display: none; /* 初始没图片时隐藏 */
+        /* PCB 实体基板 */
+        #pcb-board {
+            width: 680px;
+            height: 480px;
+            background-color: #061f14; /* 经典工业深绿 */
+            border: 4px solid #14532d;
+            border-radius: 16px;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.6), inset 0 0 40px rgba(0,0,0,0.6);
+            overflow: hidden;
         }
 
-        #placeholder-text {
-            color: #4f4f66;
-            font-size: 1.2rem;
-            border: 2px dashed #23232a;
-            padding: 60px;
-            border-radius: 8px;
-            text-align: center;
+        /* PCB 铜箔走线基础样式 (Copper Traces) */
+        .trace {
+            position: absolute;
+            background-color: #854d0e; /* 暗淡无电的铜箔金 */
+            transition: background-color 0.5s ease;
+            z-index: 1;
+        }
+
+        /* 通电后的铜箔光效 (Feedback 核心) */
+        .powered .trace {
+            background-color: #4ade80 !important;
+            box-shadow: 0 0 12px #22c55e;
+        }
+
+        /* --- 预设的电路走线拓扑拓扑（用极其干净的 CSS 绝对定位堆砌） --- */
+        .t1 { left: 60px; top: 240px; width: 100px; height: 4px; }
+        .t2 { left: 230px; top: 240px; width: 120px; height: 4px; }
+        .t3 { left: 350px; top: 140px; width: 4px; height: 104px; }
+        .t4 { left: 350px; top: 140px; width: 100px; height: 4px; }
+        .t5 { left: 520px; top: 140px; width: 80px; height: 4px; }
+        .t6 { left: 596px; top: 140px; width: 4px; height: 160px; }
+        .t7 { left: 230px; top: 300px; width: 370px; height: 4px; }
+
+        /* --- 3. INTERACTIVE NODES (焊接断裂点) --- */
+        .broken-slot {
+            position: absolute;
+            width: 70px;
+            height: 50px;
+            border: 2px dashed rgba(251, 191, 36, 0.4);
+            border-radius: 6px;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.4);
+            transition: all 0.2s;
+        }
+        /* 不同的断裂位置 */
+        #slot-ic { left: 160px; top: 217px; }
+        #slot-jumper { left: 450px; top: 117px; }
+
+        /* 当拖动组件进入该槽位时的易用性反馈 (Affordance) */
+        .broken-slot.drag-over {
+            border-color: #4ade80;
+            background: rgba(34, 197, 94, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* 成功修复后放入格子的组件 */
+        .repaired-chip {
+            transform: scale(1.2);
+            animation: solderEffect 0.3s forwards;
+        }
+        @keyframes solderEffect {
+            0% { transform: scale(2); opacity: 0; }
+            100% { transform: scale(1.2); opacity: 1; }
+        }
+
+        /* --- 4. HARDWARE DEVICE GRAPHICS --- */
+        /* 主电源开关 (Mechanical Toggle Switch) */
+        #power-switch {
+            position: absolute;
+            left: 50px; top: 210px;
+            width: 24px; height: 64px;
+            background: #27272a; border: 2px solid #52525b;
+            border-radius: 4px; cursor: pointer; z-index: 10;
+        }
+        #switch-handle {
+            width: 16px; height: 24px; background: #dc2626;
+            margin: 4px auto 0 auto; border-radius: 2px;
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+        }
+        #power-switch.active-on #switch-handle {
+            transform: translateY(28px);
+            background: #16a34a;
+        }
+
+        /* 中央的艺术发光核心 (Artistic Core) */
+        #art-core {
+            position: absolute;
+            left: 312px; top: 60px;
+            width: 80px; height: 80px;
+            background: #111827; border: 3px solid #3b82f6;
+            border-radius: 50%; z-index: 5;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; filter: grayscale(1);
+            transition: all 0.6s ease;
+        }
+        .powered #art-core {
+            filter: grayscale(0) !important;
+            box-shadow: 0 0 30px #3b82f6;
+            animation: pulse 2s infinite alternate;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+
+        /* 丝印艺术文字 */
+        .silkscreen {
+            position: absolute; color: rgba(255,255,255,0.15);
+            font-size: 0.75rem; font-weight: bold; pointer-events: none;
         }
     </style>
 </head>
@@ -141,173 +225,173 @@
 
     <div id="sidebar">
         <div>
-            <h2>Glitch Studio v2</h2>
-            <p class="desc" style="margin-top: 5px;">Pixel Destruction Sandbox</p>
+            <h2>ART-PCB OS v1.0</h2>
+            <p class="desc" style="margin-top: 10px;">
+                STATUS: <span id="status-text" style="color:#ef4444; font-weight:bold;">CIRCUIT INCOMPLETE</span>
+            </p>
+            <p class="desc" style="margin-top: 15px;">
+                The Artistic PCB is severed. Drag hardware components to bridge the gaps, then toggle the main breaker switch.
+            </p>
         </div>
 
-        <div class="control-group">
-            <label>1. Load Asset</label>
-            <label for="image-loader" class="file-upload-btn">📁 Upload Image</label>
-            <input type="file" id="image-loader" accept="image/*" style="display: none;">
+        <div class="component-box">
+            <div class="hardware-item" draggable="true" data-target="ic">
+                <div class="chip-ic"></div>
+                <div>
+                    <div style="font-size:0.85rem; font-weight:bold; color:#f1f5f9;">Logic IC-74HC</div>
+                    <span style="font-size:0.7rem; color:#64748b;">Fits 8-Pin Slot</span>
+                </div>
+            </div>
+            <div class="hardware-item" draggable="true" data-target="jumper">
+                <div class="chip-jumper"></div>
+                <div>
+                    <div style="font-size:0.85rem; font-weight:bold; color:#f1f5f9;">Copper Bridge</div>
+                    <span style="font-size:0.7rem; color:#64748b;">Fits Jumper Gap</span>
+                </div>
+            </div>
         </div>
-
-        <div class="control-group">
-            <label for="effect-style">2. Glitch Geometry</label>
-            <select id="effect-style">
-                <option value="square">Block Displacement (方块)</option>
-                <option value="circle">Organic Scanner (圆形)</option>
-                <option value="slice">Horizontal Slice (横向切片)</option>
-            </select>
-        </div>
-
-        <div class="control-group">
-            <label for="glitch-size">3. Brush Size</label>
-            <select id="glitch-size">
-                <option value="60">Medium (60px)</option>
-                <option value="30">Small (30px)</option>
-                <option value="120">Large (120px)</option>
-                <option value="200">Extreme (200px)</option>
-            </select>
-        </div>
-
-        <div class="control-group" style="margin-top: 10px;">
-            <button id="reset-btn" class="btn-reset">Reset Canvas</button>
-        </div>
-
-        <div class="desc" style="margin-top: auto; border-top: 1px solid #23232a; padding-top: 15px; font-size: 0.7rem;">
-            <b>Workflow:</b><br>
-            Upload any photo. Click anywhere on the image to slice and displace pixels. Every click distorts the data downstream.
-        </div>
+        
+        <p class="desc" style="margin-top:auto; font-size:0.7rem; border-top:1px solid #1e293b; padding-top:10px;">
+            RMIT Digital Media A3 Prototype.<br>Built with Native Web APIs.
+        </p>
     </div>
 
-    <div id="workspace">
-        <div id="placeholder-text">Please upload an image to start...</div>
-        <canvas id="glitch-canvas"></canvas>
+    <div id="pcb-container">
+        <div id="pcb-board">
+            
+            <div class="silkscreen" style="left:30px; top:30px; font-size:1.4rem;">[ RMIT-CREATIVE-LAB ]</div>
+            <div class="silkscreen" style="left:340px; top:45px;">▲ CORE INJECTION</div>
+            <div class="silkscreen" style="left:175px; top:275px;">GND_REPAIR_ZONE</div>
+            <div class="silkscreen" style="left:530px; top:430px; font-size:1rem;">REV_2026</div>
+
+            <div id="power-switch">
+                <div id="switch-handle"></div>
+            </div>
+
+            <div id="art-core">⚛️</div>
+
+            <div class="trace t1"></div>
+            <div class="trace t2"></div>
+            <div class="trace t3"></div>
+            <div class="trace t4"></div>
+            <div class="trace t5"></div>
+            <div class="trace t6"></div>
+            <div class="trace t7"></div>
+
+            <div class="broken-slot" id="slot-ic" data-accept="ic">
+                <span style="font-size:0.6rem; color:rgba(255,255,255,0.3)">NEED IC</span>
+            </div>
+
+            <div class="broken-slot" id="slot-jumper" data-accept="jumper">
+                <span style="font-size:0.6rem; color:rgba(255,255,255,0.3)">NEED CAP</span>
+            </div>
+
+        </div>
     </div>
 
     <script>
-        const canvas = document.getElementById('glitch-canvas');
-        const ctx = canvas.getContext('2d');
-        const imageLoader = document.getElementById('image-loader');
-        const placeholder = document.getElementById('placeholder-text');
-        
-        const effectStyle = document.getElementById('effect-style');
-        const glitchSize = document.getElementById('glitch-size');
-        const resetBtn = document.getElementById('reset-btn');
+        const pcbBoard = document.getElementById('pcb-board');
+        const toggleSwitch = document.getElementById('power-switch');
+        const statusText = document.getElementById('status-text');
+        const hardwareItems = document.querySelectorAll('.hardware-item');
+        const slots = document.querySelectorAll('.broken-slot');
 
-        let loadedImage = null; // 储存当前上传的图片对象
-
-        // ==========================================
-        // 核心技术点：本地图片加载与 FileReader 异步处理
-        // ==========================================
-        imageLoader.addEventListener('change', handleImageUpload);
-
-        function handleImageUpload(e) {
-            const reader = new FileReader();
-            
-            reader.onload = function(event) {
-                loadedImage = new Image();
-                loadedImage.onload = function() {
-                    // 图片加载完，初始化 Canvas 大小
-                    canvas.width = loadedImage.width;
-                    canvas.height = loadedImage.height;
-                    ctx.drawImage(loadedImage, 0, 0);
-                    
-                    // 切换界面显示状态
-                    placeholder.style.display = 'none';
-                    canvas.style.display = 'block';
-                };
-                // 将读取到的 Base64 数据赋予图片源
-                loadedImage.src = event.target.result;
-            };
-            
-            if(e.target.files[0]) {
-                reader.readAsDataURL(e.target.files[0]);
-            }
-        }
+        // 数据追踪状态
+        let draggedComponentType = null;
+        let pcbState = {
+            icRepaired: false,
+            jumperRepaired: false,
+            switchOn: false
+        };
 
         // ==========================================
-        // 核心交互：Click 坐标捕获
+        // 核心动作 1: HTML5 Drag & Drop 基础配置
         // ==========================================
-        canvas.addEventListener('click', function(e) {
-            if (!loadedImage) return;
-
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-
-            const clickX = (e.clientX - rect.left) * scaleX;
-            const clickY = (e.clientY - rect.top) * scaleY;
-
-            const style = effectStyle.value;
-            const size = parseInt(glitchSize.value, 10);
-
-            applyGlitchEffect(clickX, clickY, style, size);
+        hardwareItems.forEach(item => {
+            item.addEventListener('dragstart', (e) => {
+                draggedComponentType = item.dataset.target; // 记录当前抓取的硬件类型
+                item.style.borderColor = '#4ade80';
+            });
+            item.addEventListener('dragend', () => {
+                item.style.borderColor = '#334155';
+            });
         });
 
         // ==========================================
-        // 核心算法：底层像素解构与色差重绘
+        // 核心动作 2: 卡槽接收与易用性悬停反馈 (Usability Feedback)
         // ==========================================
-        function applyGlitchEffect(x, y, style, size) {
-            const srcX = Math.max(0, x - size / 2);
-            const srcY = Math.max(0, y - size / 2);
-            const width = Math.min(size, canvas.width - srcX);
-            const height = Math.min(size, canvas.height - srcY);
+        slots.forEach(slot => {
+            slot.addEventListener('dragover', (e) => {
+                e.preventDefault(); // 释放锁，允许 drop
+            });
 
-            if (width <= 0 || height <= 0) return;
-
-            // 获取本地像素数据（此时绝不会触发 CORS 跨域报错）
-            const imgData = ctx.getImageData(srcX, srcY, width, height);
-            const data = imgData.data;
-
-            // RGB Shift 色彩偏移算法
-            for (let i = 0; i < data.length; i += 4) {
-                if (i + 12 < data.length) {
-                    data[i] = data[i + 12];     // 替换红色通道
-                    data[i + 2] = data[i + 4];  // 替换蓝色通道
+            slot.addEventListener('dragenter', function() {
+                // 只有当类型匹配且槽位为空时，显示绿框高亮反馈
+                if (draggedComponentType === this.dataset.accept && !this.dataset.filled) {
+                    this.classList.add('drag-over');
                 }
-            }
+            });
 
-            // 创建离屏 Canvas 用于形态掩模
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = width;
-            tempCanvas.height = height;
-            const tempCtx = tempCanvas.getContext('2d');
-            tempCtx.putImageData(imgData, 0, 0);
+            slot.addEventListener('dragleave', function() {
+                this.classList.remove('drag-over');
+            });
 
-            // 产生随机错位位移
-            const offsetX = (Math.random() - 0.5) * 40;
-            const offsetY = (Math.random() - 0.5) * 20;
-            const destX = srcX + offsetX;
-            const destY = srcY + offsetY;
+            slot.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('drag-over');
 
-            ctx.save();
-            ctx.beginPath();
-            
-            if (style === 'circle') {
-                ctx.arc(destX + width/2, destY + height/2, width/2, 0, Math.PI * 2);
-                ctx.clip();
-            } else if (style === 'slice') {
-                ctx.rect(0, destY + height/3, canvas.width, height/3);
-                ctx.clip();
-            }
-
-            // 绘制回主画布
-            if (style === 'slice') {
-                ctx.drawImage(tempCanvas, 0, destY, canvas.width, height/3);
-            } else {
-                ctx.drawImage(tempCanvas, destX, destY);
-            }
-
-            ctx.restore();
-        }
-
-        // 重置按钮
-        resetBtn.addEventListener('click', () => {
-            if (loadedImage) {
-                ctx.drawImage(loadedImage, 0, 0);
-            }
+                // 精准匹配拦截验证
+                if (draggedComponentType === this.dataset.accept && !this.dataset.filled) {
+                    this.dataset.filled = "true";
+                    this.innerHTML = ''; // 清空提示字符
+                    
+                    // 动态生成修复后的图形实体置入槽内
+                    const repairedVisual = document.createElement('div');
+                    if (this.dataset.accept === 'ic') {
+                        repairedVisual.classList.add('chip-ic', 'repaired-chip');
+                        pcbState.icRepaired = true;
+                    } else if (this.dataset.accept === 'jumper') {
+                        repairedVisual.classList.add('chip-jumper', 'repaired-chip');
+                        pcbState.jumperRepaired = true;
+                    }
+                    
+                    this.appendChild(repairedVisual);
+                    this.style.border = 'none'; // 移除虚线提示框
+                    
+                    checkCircuitSystem();
+                }
+            });
         });
+
+        // ==========================================
+        // 次级动作 3: 点击闸刀通电 (Click Action)
+        // ==========================================
+        toggleSwitch.addEventListener('click', () => {
+            toggleSwitch.classList.toggle('active-on');
+            pcbState.switchOn = toggleSwitch.classList.contains('active-on');
+            checkCircuitSystem();
+        });
+
+        // ==========================================
+        // 核心算法 4: 逻辑闭环状态判定 (Feedback Trigger)
+        // ==========================================
+        function checkCircuitSystem() {
+            // 连通分支逻辑树
+            if (pcbState.icRepaired && pcbState.jumperRepaired) {
+                statusText.innerText = pcbState.switchOn ? "SYSTEM OPERATIONAL" : "READY TO POWER ON";
+                statusText.style.color = pcbState.switchOn ? "#4ade80" : "#fbbf24";
+            } else {
+                statusText.innerText = "CIRCUIT INCOMPLETE";
+                statusText.style.color = "#ef4444";
+            }
+
+            // 最终通电硬核判定
+            if (pcbState.icRepaired && pcbState.jumperRepaired && pcbState.switchOn) {
+                pcbBoard.classList.add('powered'); // 触发全局 CSS 动画，铜箔瞬间亮起
+            } else {
+                pcbBoard.classList.remove('powered');
+            }
+        }
     </script>
 </body>
 </html>
