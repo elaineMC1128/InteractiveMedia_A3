@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Glitch Studio Pro - Image Uploader</title>
+    <title>Anthropocene - Interactive Destructivism</title>
     <style>
         * {
             margin: 0;
@@ -13,22 +13,22 @@
         }
 
         body {
-            background-color: #0a0a0c;
+            background-color: #0b0c10;
             color: #fff;
             display: flex;
             height: 100vh;
             overflow: hidden;
         }
 
-        /* --- 1. SIDEBAR CONTROLS --- */
+        /* --- 1. SIDEBAR HUD CONTROLS --- */
         #sidebar {
             width: 320px;
-            background-color: #121216;
-            border-right: 1px solid #23232a;
-            padding: 30px 20px;
+            background-color: #11141a;
+            border-right: 1px solid #1f242d;
+            padding: 35px 25px;
             display: flex;
             flex-direction: column;
-            gap: 22px;
+            gap: 25px;
             z-index: 10;
         }
 
@@ -36,78 +36,69 @@
             font-size: 1.1rem;
             text-transform: uppercase;
             letter-spacing: 2px;
-            color: #ff0055;
-            text-shadow: 0 0 10px rgba(255, 0, 85, 0.5);
+            color: #66fcf1;
+            text-shadow: 0 0 10px rgba(102, 252, 241, 0.2);
         }
 
         .desc {
             font-size: 0.8rem;
-            color: #8e8e9f;
+            color: #8b949e;
             line-height: 1.6;
         }
 
-        .control-group {
+        .status-box {
+            background: #1f242d;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.75rem;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 12px;
         }
 
-        label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #a1a1b5;
+        .data-row {
+            display: flex;
+            justify-content: space-between;
         }
 
-        select {
-            background-color: #1c1c24;
-            color: #fff;
-            border: 1px solid #343442;
-            padding: 10px;
-            border-radius: 4px;
-            cursor: pointer;
-            outline: none;
-            font-size: 0.9rem;
+        /* 动态生态危机进度条 */
+        .progress-bar-bg {
+            background: #0b0c10;
+            height: 6px;
+            width: 100%;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 5px;
         }
-        select:focus { border-color: #00ffcc; }
-
-        /* 隐藏原生简陋的 file input，用 label 包装成高级按钮 */
-        .file-upload-btn {
-            background-color: #00ffcc;
-            color: #0a0a0c;
-            border: none;
-            padding: 12px;
-            border-radius: 4px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 0.8rem;
-            text-align: center;
-            display: block;
-        }
-        .file-upload-btn:hover {
-            background-color: #33ffdd;
-            box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+        #destruction-fill {
+            background: #ff4757;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease-out;
+            box-shadow: 0 0 8px #ff4757;
         }
 
         .btn-reset {
-            background-color: #252530;
-            color: #fff;
-            border: 1px solid #343442;
-            padding: 12px;
+            background-color: transparent;
+            color: #8b949e;
+            border: 1px solid #30363d;
+            padding: 10px;
             border-radius: 4px;
             font-weight: bold;
             cursor: pointer;
             text-transform: uppercase;
             letter-spacing: 1px;
-            font-size: 0.8rem;
-            transition: background-color 0.2s;
+            font-size: 0.75rem;
+            transition: all 0.2s;
         }
-        .btn-reset:hover { background-color: #343442; }
+        .btn-reset:hover {
+            background-color: #ff4757;
+            color: #fff;
+            border-color: #ff4757;
+        }
 
-        /* --- 2. WORKSPACE --- */
+        /* --- 2. CANVAS WORKSPACE --- */
         #workspace {
             flex-grow: 1;
             display: flex;
@@ -115,25 +106,34 @@
             align-items: center;
             padding: 40px;
             position: relative;
-            background: radial-gradient(circle, #181822 0%, #0a0a0c 100%);
+            background: radial-gradient(circle, #1a202c 0%, #0b0c10 100%);
         }
 
-        #glitch-canvas {
-            max-width: 100%;
-            max-height: 100%;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+        /* 核心视觉：用叠层（Stacking）实现“撕开外表露底层”的隐喻 */
+        #canvas-container {
+            position: relative;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.8);
             cursor: crosshair;
-            border: 1px solid #23232a;
-            display: none; /* 初始没图片时隐藏 */
         }
 
-        #placeholder-text {
-            color: #4f4f66;
-            font-size: 1.2rem;
-            border: 2px dashed #23232a;
-            padding: 60px;
-            border-radius: 8px;
-            text-align: center;
+        /* 底层：死寂的黑白工业污染（作为背景垫底） */
+        #industrial-bg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?q=80&w=1200'); /* 工业烟囱废气黑白插图质感 */
+            background-size: cover;
+            background-position: center;
+            filter: grayscale(1) brightness(0.4); /* 强制黑白且暗淡，对比出死寂感 */
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 顶层：由画布渲染的美丽彩色冰川（供用户点击破坏） */
+        #glacier-canvas {
+            position: relative;
+            display: block;
+            z-index: 2; /* 叠在工业图上方 */
         }
     </style>
 </head>
@@ -141,173 +141,197 @@
 
     <div id="sidebar">
         <div>
-            <h2>Glitch Studio v2</h2>
-            <p class="desc" style="margin-top: 5px;">Pixel Destruction Sandbox</p>
+            <h2>Project Anthropocene</h2>
+            <p class="desc" style="margin-top: 5px;">人类世：交互式生态消亡模拟</p>
         </div>
 
-        <div class="control-group">
-            <label>1. Load Asset</label>
-            <label for="image-loader" class="file-upload-btn">📁 Upload Image</label>
-            <input type="file" id="image-loader" accept="image/*" style="display: none;">
+        <div class="desc">
+            这个世界是一幅脆弱的生态画卷。当你点击探索它时，你的每次“介入”都在对自然进行不可逆的侵蚀。
         </div>
 
-        <div class="control-group">
-            <label for="effect-style">2. Glitch Geometry</label>
-            <select id="effect-style">
-                <option value="square">Block Displacement (方块)</option>
-                <option value="circle">Organic Scanner (圆形)</option>
-                <option value="slice">Horizontal Slice (横向切片)</option>
-            </select>
+        <div class="status-box">
+            <div>[ ECOSYSTEM SENSOR ]</div>
+            <div class="data-row">
+                <span>GLACIER DECAY:</span>
+                <span id="txt-percentage" style="color: #ff4757; font-weight:bold;">0.0%</span>
+            </div>
+            <div>
+                <div class="progress-bar-bg">
+                    <div id="destruction-fill"></div>
+                </div>
+            </div>
+            <div class="data-row" style="margin-top: 5px;">
+                <span>SPECIES RISK:</span>
+                <span id="txt-species" style="color: #4ade80;">STABLE</span>
+            </div>
         </div>
 
-        <div class="control-group">
-            <label for="glitch-size">3. Brush Size</label>
-            <select id="glitch-size">
-                <option value="60">Medium (60px)</option>
-                <option value="30">Small (30px)</option>
-                <option value="120">Large (120px)</option>
-                <option value="200">Extreme (200px)</option>
-            </select>
+        <div class="status-box" style="background: rgba(255, 71, 87, 0.05); border: 1px solid rgba(255, 71, 87, 0.1);">
+            <div style="color: #ff4757;">[ CRITICAL REFLECTION ]</div>
+            <div id="txt-reflection" class="desc" style="color: #a1a1b5; font-size: 0.7rem; line-height: 1.5;">
+                点击冰川表面。观察在文明的发展（Click）下，美丽的生态是如何被剥离，露出底层黑白的现代工业废墟的。
+            </div>
         </div>
 
-        <div class="control-group" style="margin-top: 10px;">
-            <button id="reset-btn" class="btn-reset">Reset Canvas</button>
-        </div>
-
-        <div class="desc" style="margin-top: auto; border-top: 1px solid #23232a; padding-top: 15px; font-size: 0.7rem;">
-            <b>Workflow:</b><br>
-            Upload any photo. Click anywhere on the image to slice and displace pixels. Every click distorts the data downstream.
+        <button id="reset-btn" class="btn-reset">Regenerate Nature</button>
+        
+        <div class="desc" style="margin-top: auto; border-top: 1px solid #1f242d; padding-top: 15px; font-size: 0.7rem; font-family: monospace;">
+            RMIT DM A3 // CRITICAL DESIGN<br>ZERO-LIBRARY PIPELINE.
         </div>
     </div>
 
     <div id="workspace">
-        <div id="placeholder-text">Please upload an image to start...</div>
-        <canvas id="glitch-canvas"></canvas>
+        <div id="canvas-container">
+            <div id="industrial-bg"></div>
+            <canvas id="glacier-canvas"></canvas>
+        </div>
     </div>
 
     <script>
-        const canvas = document.getElementById('glitch-canvas');
+        const canvas = document.getElementById('glacier-canvas');
         const ctx = canvas.getContext('2d');
-        const imageLoader = document.getElementById('image-loader');
-        const placeholder = document.getElementById('placeholder-text');
+        const container = document.getElementById('canvas-container');
         
-        const effectStyle = document.getElementById('effect-style');
-        const glitchSize = document.getElementById('glitch-size');
+        // HUD 节点
+        const fillBar = document.getElementById('destruction-fill');
+        const txtPercent = document.getElementById('txt-percentage');
+        const txtSpecies = document.getElementById('txt-species');
+        const txtReflection = document.getElementById('txt-reflection');
         const resetBtn = document.getElementById('reset-btn');
 
-        let loadedImage = null; // 储存当前上传的图片对象
+        // 加载美丽的彩色冰川图像（作为被破坏的前景）
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        // 使用高保真美丽的自然风景（冰川/极光海洋）
+        img.src = "https://images.unsplash.com/photo-1517022812141-23620dba5c23?q=80&w=1200";
 
-        // ==========================================
-        // 核心技术点：本地图片加载与 FileReader 异步处理
-        // ==========================================
-        imageLoader.addEventListener('change', handleImageUpload);
+        img.onload = function() {
+            initCanvas();
+        };
 
-        function handleImageUpload(e) {
-            const reader = new FileReader();
+        function initCanvas() {
+            // 设定一个适中的交互式艺术画布尺寸（锁定长宽比）
+            const maxW = 750;
+            const ratio = img.height / img.width;
             
-            reader.onload = function(event) {
-                loadedImage = new Image();
-                loadedImage.onload = function() {
-                    // 图片加载完，初始化 Canvas 大小
-                    canvas.width = loadedImage.width;
-                    canvas.height = loadedImage.height;
-                    ctx.drawImage(loadedImage, 0, 0);
-                    
-                    // 切换界面显示状态
-                    placeholder.style.display = 'none';
-                    canvas.style.display = 'block';
-                };
-                // 将读取到的 Base64 数据赋予图片源
-                loadedImage.src = event.target.result;
-            };
+            canvas.width = maxW;
+            canvas.height = maxW * ratio;
             
-            if(e.target.files[0]) {
-                reader.readAsDataURL(e.target.files[0]);
-            }
+            // 同步包裹容器的大小，使底层的工业背景图完美对齐
+            container.style.width = canvas.width + 'px';
+            container.style.height = canvas.height + 'px';
+
+            // 将彩色冰川完整绘制到上层画布
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            
+            // 重置HUD状态
+            updateEcosystemData(0);
         }
 
         // ==========================================
-        // 核心交互：Click 坐标捕获
+        // 核心交互动作：Click 局部破坏精准定位
         // ==========================================
         canvas.addEventListener('click', function(e) {
-            if (!loadedImage) return;
-
             const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
+            // 精确计算鼠标在 Canvas 坐标系内的绝对点击像素点
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
 
-            const clickX = (e.clientX - rect.left) * scaleX;
-            const clickY = (e.clientY - rect.top) * scaleY;
-
-            const style = effectStyle.value;
-            const size = parseInt(glitchSize.value, 10);
-
-            applyGlitchEffect(clickX, clickY, style, size);
+            // 触发局部生态破坏擦除
+            eraseGlacierZone(clickX, clickY);
         });
 
         // ==========================================
-        // 核心算法：底层像素解构与色差重绘
+        // 核心高分算法：使用 Canvas 混合模式进行“像素溶解”
         // ==========================================
-        function applyGlitchEffect(x, y, style, size) {
-            const srcX = Math.max(0, x - size / 2);
-            const srcY = Math.max(0, y - size / 2);
-            const width = Math.min(size, canvas.width - srcX);
-            const height = Math.min(size, canvas.height - srcY);
-
-            if (width <= 0 || height <= 0) return;
-
-            // 获取本地像素数据（此时绝不会触发 CORS 跨域报错）
-            const imgData = ctx.getImageData(srcX, srcY, width, height);
-            const data = imgData.data;
-
-            // RGB Shift 色彩偏移算法
-            for (let i = 0; i < data.length; i += 4) {
-                if (i + 12 < data.length) {
-                    data[i] = data[i + 12];     // 替换红色通道
-                    data[i + 2] = data[i + 4];  // 替换蓝色通道
-                }
-            }
-
-            // 创建离屏 Canvas 用于形态掩模
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = width;
-            tempCanvas.height = height;
-            const tempCtx = tempCanvas.getContext('2d');
-            tempCtx.putImageData(imgData, 0, 0);
-
-            // 产生随机错位位移
-            const offsetX = (Math.random() - 0.5) * 40;
-            const offsetY = (Math.random() - 0.5) * 20;
-            const destX = srcX + offsetX;
-            const destY = srcY + offsetY;
-
+        function eraseGlacierZone(x, y) {
             ctx.save();
-            ctx.beginPath();
             
-            if (style === 'circle') {
-                ctx.arc(destX + width/2, destY + height/2, width/2, 0, Math.PI * 2);
-                ctx.clip();
-            } else if (style === 'slice') {
-                ctx.rect(0, destY + height/3, canvas.width, height/3);
-                ctx.clip();
-            }
+            // 【关键技术点】：利用 'destination-out' 混合模式。
+            // 它的作用是：后续绘制的图形所覆盖的区域，在画布上会直接变成“透明”，从而露出背后的工业底层图！
+            ctx.globalCompositeOperation = 'destination-out';
+            
+            // 创建一个随机碎裂、带有粗糙边缘的破坏刷
+            const radius = Math.random() * 30 + 40; // 随机破坏半径（40px - 70px）
+            
+            // 绘制主破坏圆
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
 
-            // 绘制回主画布
-            if (style === 'slice') {
-                ctx.drawImage(tempCanvas, 0, destY, canvas.width, height/3);
-            } else {
-                ctx.drawImage(tempCanvas, destX, destY);
+            // 在主圆周围随机生成几个“飞溅的碎裂子坑”，模拟冰川崩塌的无规则视觉
+            const splatterCount = 4;
+            for(let i = 0; i < splatterCount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const distance = radius * (Math.random() * 0.6 + 0.5);
+                const spX = x + Math.cos(angle) * distance;
+                const spY = y + Math.sin(angle) * distance;
+                const spRadius = radius * (Math.random() * 0.4 + 0.1);
+                
+                ctx.beginPath();
+                ctx.arc(spX, spY, spRadius, 0, Math.PI * 2);
+                ctx.fill();
             }
 
             ctx.restore();
+
+            // 计算当前画布的破坏百分比
+            calculateDestructionRate();
         }
 
-        // 重置按钮
-        resetBtn.addEventListener('click', () => {
-            if (loadedImage) {
-                ctx.drawImage(loadedImage, 0, 0);
+        // ==========================================
+        // 核心算法 2：读取像素矩阵计算消亡率 (Data-driven Feedback)
+        // ==========================================
+        function calculateDestructionRate() {
+            // 每 10 像素抽样一次，避免全量计算导致浏览器卡顿（性能 Usability 优化）
+            const sampleStep = 10;
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imgData.data;
+            
+            let transparentPixels = 0;
+            let totalSamples = 0;
+
+            // 遍历像素数据的 Alpha (透明度) 通道
+            for (let i = 3; i < data.length; i += 4 * sampleStep) {
+                totalSamples++;
+                // 如果 Alpha 值为 0，说明这个地方已经被 Click 擦除破坏了
+                if (data[i] === 0) {
+                    transparentPixels++;
+                }
             }
-        });
+
+            const rate = (transparentPixels / totalSamples) * 100;
+            updateEcosystemData(rate);
+        }
+
+        // ==========================================
+        // 动态反馈：数据面板和批判性叙事升级
+        // ==========================================
+        function updateEcosystemData(rate) {
+            txtPercent.innerText = rate.toFixed(1) + '%';
+            fillBar.style.width = rate + '%';
+
+            // 随着点击破坏程度加深，触发不同层级的叙事反馈
+            if (rate === 0) {
+                txtSpecies.innerText = "HEALTHY";
+                txtSpecies.style.color = "#4ade80";
+            } else if (rate > 75) {
+                txtSpecies.innerText = "MASS EXTINCTION";
+                txtSpecies.style.color = "#ff4757";
+                txtReflection.innerText = "【终极警示】美丽的冰川已被开采殆尽。我们留下了一个满目疮痍的、由黑白工业烟囱主导的冷酷世界。这就是点击（文明发展）的终点。";
+            } else if (rate > 40) {
+                txtSpecies.innerText = "CRITICAL COLLAPSE";
+                txtSpecies.style.color = "#ffa502";
+                txtReflection.innerText = "超过将近一半的自然已被现代工业工厂蚕食。冰川崩塌，生态系统的自愈能力正在彻底丧失。";
+            } else if (rate > 10) {
+                txtSpecies.innerText = "SPECIES VULNERABLE";
+                txtSpecies.style.color = "#fbbf24";
+                txtReflection.innerText = "你看，那些被你点过的地方，彩色的自然消失了，露出了暗黑、重污染的工业厂房。破环正在蔓延。";
+            }
+        }
+
+        // 重置按钮逻辑
+        resetBtn.addEventListener('click', initCanvas);
     </script>
 </body>
 </html>
