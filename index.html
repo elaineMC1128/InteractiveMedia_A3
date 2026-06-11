@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fading — An Alzheimer's Experience</title>
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/main.js"></script>
+  <script src="js/level1.js"></script>
+  <script src="js/level2.js"></script>
+  <script src="js/level3.js"></script>
+  <script src="js/level4.js"></script>
+
+</head>
+<body>
+
+  <!-- ============================================================
+    FADING — A browser-based interactive experience
+    Context: Alzheimer's Disease
+    Primary Action: Drag
+    
+    Structure:
+    Each "chapter" is a full-screen section. The user drags
+    a page-turn handle to advance between chapters.
+    Interaction chapters contain drag-based tasks.
+    Completing a task reveals a two-part feedback panel.
+  ============================================================ -->
+
+  <div id="app">
+
+    <!-- ── CHAPTER 0: INTRO ── -->
+    <section class="chapter" id="chapter-intro" data-chapter="0">
+      <div class="chapter-inner">
+        <div class="intro-content" id="intro-content">
+          <p class="eyebrow">A story about forgetting</p>
+          <h1 class="title">Fading</h1>
+          <p class="intro-body">
+            This is your grandmother.<br />
+            She has Alzheimer's disease.<br />
+            You are visiting her today.
+          </p>
+          <p class="intro-note">
+            Some things are not where they should be.<br />
+            She needs your help.
+          </p>
+        </div>
+      </div>
+      <!-- Drag handle to advance -->
+      <div class="page-turn" data-target="1">
+        <span class="page-turn-label">drag to begin</span>
+        <div class="page-turn-handle">
+          <div class="handle-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CHAPTER 1: MISPLACEMENT ── -->
+    <section class="chapter" id="chapter-1" data-chapter="1">
+
+      <!-- Narration: starts centered, rises to top when scene appears -->
+      <div class="narration-overlay" id="narration-1">
+        <p class="chapter-number">01</p>
+        <p class="narration-text">
+          "Have you seen the remote? I was just holding it..."
+        </p>
+        <p class="narration-sub">Help her put things back where they belong.</p>
+      </div>
+
+      <!-- Main content: hidden until narration rises -->
+      <div class="chapter-inner chapter-stage" id="chapter-inner-1">
+        <div class="narration narration-top" id="narration-top-1">
+          <p class="chapter-number">01</p>
+          <p class="narration-text">
+            "Have you seen the remote? I was just holding it..."
+          </p>
+          <p class="narration-sub">Help her put things back where they belong.</p>
+        </div>
+
+        <div class="interaction-area" id="interaction-1"></div>
+
+        <div class="feedback-panel hidden" id="feedback-1">
+          <p class="feedback-quote">
+            "I was sure I left it right there...<br/>
+            Did someone move it?"
+          </p>
+          <div class="feedback-divider"></div>
+
+          <div class="feedback-inner">
+            <p class="feedback-tag">Symptom: Misplacement</p>
+            <p class="feedback-body">
+              People with Alzheimer's often place objects in unusual locations —
+              a remote in the fridge, keys in a cereal box. They cannot retrace
+              their steps to find them, and may believe someone else has taken them.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-turn hidden" id="turn-1" data-target="2">
+        <span class="page-turn-label">drag to continue</span>
+        <div class="page-turn-handle">
+          <div class="handle-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CHAPTER 2: SPATIAL DISORIENTATION ── -->
+    <section class="chapter" id="chapter-2" data-chapter="2">
+      <div class="narration-overlay" id="narration-overlay-2">
+        <p class="chapter-number">02</p>
+        <p class="narration-text">
+          "This is my neighbourhood. I've walked this path a thousand times."
+        </p>
+        <p class="narration-sub">Help her find her way home.</p>
+      </div>
+
+      <div class="chapter-inner chapter-stage" id="chapter-inner-2">
+
+        <div class="narration narration-top" id="narration-2">
+          <p class="chapter-number">02</p>
+          <p class="narration-text">
+            "This is my neighbourhood. I've walked this path a thousand times."
+          </p>
+          <p class="narration-sub">Help her find her way home.</p>
+        </div>
+
+        <div class="interaction-area" id="interaction-2">
+          <!-- Populated by level2.js -->
+        </div>
+
+        <div class="feedback-panel hidden" id="feedback-2">
+          <div class="feedback-inner">
+            <p class="feedback-quote">
+              "I know this place. I know I know it.<br />
+              Why can't I find it?"
+            </p>
+            <div class="feedback-divider"></div>
+            <p class="feedback-tag">Symptom: Spatial Disorientation</p>
+            <p class="feedback-body">
+              Alzheimer's gradually damages the brain's spatial reasoning.
+              Patients may become completely lost in a neighbourhood they've
+              lived in for decades — unsure where they are, how they got there,
+              or how to get home.
+            </p>
+          </div>
+        </div>
+
+      </div>
+      <div class="page-turn hidden" id="turn-2" data-target="3">
+        <span class="page-turn-label">drag to continue</span>
+        <div class="page-turn-handle">
+          <div class="handle-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CHAPTER 3: REPETITION ── -->
+    <section class="chapter" id="chapter-3" data-chapter="3">
+      <div class="narration-overlay" id="narration-overlay-3">
+        <p class="chapter-number">03</p>
+        <p class="narration-text">
+          "Did I tell you about the garden? The roses are blooming."
+        </p>
+        <p class="narration-sub">She will ask you the same thing again. And again.</p>
+      </div>
+
+      <div class="chapter-inner chapter-stage" id="chapter-inner-3">
+
+        <div class="narration narration-top" id="narration-3">
+          <p class="chapter-number">03</p>
+          <p class="narration-text">
+            "Did I tell you about the garden? The roses are blooming."
+          </p>
+          <p class="narration-sub">She will ask you the same thing again. And again.</p>
+        </div>
+
+        <div class="interaction-area" id="interaction-3">
+          <!-- Populated by level3.js -->
+        </div>
+
+        <div class="feedback-panel hidden" id="feedback-3">
+          <div class="feedback-inner">
+            <p class="feedback-quote">
+              "Sorry, what were we talking about?<br />
+              Oh — did I tell you about the roses?"
+            </p>
+            <div class="feedback-divider"></div>
+            <p class="feedback-tag">Symptom: Repetitive Behaviour</p>
+            <p class="feedback-body">
+              Due to severe short-term memory loss, patients repeat the same
+              questions or stories within minutes. They are not doing it
+              deliberately — their brain simply cannot store the fact that
+              the question was already asked and answered.
+            </p>
+          </div>
+        </div>
+
+      </div>
+      <div class="page-turn hidden" id="turn-3" data-target="4">
+        <span class="page-turn-label">drag to continue</span>
+        <div class="page-turn-handle">
+          <div class="handle-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CHAPTER 4: MEMORY TIMELINE ── -->
+    <section class="chapter" id="chapter-4" data-chapter="4">
+      <div class="narration-overlay" id="narration-overlay-4">
+        <p class="chapter-number">04</p>
+        <p class="narration-text">
+          "I remember our wedding day like it was yesterday.<br />
+          But this morning... I can't..."
+        </p>
+        <p class="narration-sub">Help her place the memories back on the timeline.</p>
+      </div>
+
+      <div class="chapter-inner chapter-stage" id="chapter-inner-4">
+
+        <div class="narration narration-top" id="narration-4">
+          <p class="chapter-number">04</p>
+          <p class="narration-text">
+            "I remember our wedding day like it was yesterday.<br />
+            But this morning... I can't..."
+          </p>
+          <p class="narration-sub">Help her place the memories back on the timeline.</p>
+        </div>
+
+        <div class="interaction-area" id="interaction-4">
+          <!-- Populated by level4.js -->
+        </div>
+
+        <div class="feedback-panel hidden" id="feedback-4">
+          <div class="feedback-inner">
+            <p class="feedback-quote">
+              "I remember you when you were small.<br />
+              What happened to all the years between?"
+            </p>
+            <div class="feedback-divider"></div>
+            <p class="feedback-tag">Symptom: Memory Loss</p>
+            <p class="feedback-body">
+              Alzheimer's erases memory in reverse chronological order.
+              Recent events disappear first — what they had for breakfast,
+              a conversation from an hour ago. Distant memories can remain
+              vivid for years. Eventually, even those fade.
+            </p>
+          </div>
+        </div>
+
+      </div>
+      <div class="page-turn hidden" id="turn-4" data-target="5">
+        <span class="page-turn-label">drag to continue</span>
+        <div class="page-turn-handle">
+          <div class="handle-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CHAPTER 5: ENDING ── -->
+    <section class="chapter" id="chapter-ending" data-chapter="5">
+      <div class="chapter-inner">
+        <div class="ending-content">
+          <p class="ending-text">
+            She looks at you and smiles.<br />
+            For a moment, she knows exactly who you are.
+          </p>
+          <p class="ending-note">
+            44 million people worldwide live with dementia.<br />
+            Most are cared for at home, by family.
+          </p>
+          <a class="ending-link"
+             href="https://www.alzint.org"
+             target="_blank"
+             rel="noopener">
+            Learn more at Alzheimer's Disease International →
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /#app -->
+
+</body>
+</html>
