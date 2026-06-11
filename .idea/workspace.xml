@@ -5,21 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="4e58b943-944f-4bba-8d0d-d03ffcd4de0e" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/assets/chapter1_bg.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/chapter1_bg_done.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/chapter2_bg.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/grandma_character.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/keys.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/remote.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/shoes.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/css/reset.css" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/css/style.css" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/js/level1.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/js/level2.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/js/level3.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/js/level4.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/js/main.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/css/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/css/style.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/js/level2.js" beforeDir="false" afterPath="$PROJECT_DIR$/js/level2.js" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -86,7 +75,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1781078874448</updated>
-      <workItem from="1781078876229" duration="20581000" />
+      <workItem from="1781078876229" duration="23572000" />
     </task>
     <servers />
   </component>
