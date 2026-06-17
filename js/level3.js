@@ -1,28 +1,20 @@
 /* ============================================================
-   level3.js — Repetitive Behaviour / 重复言行
+   level3.js — Repetitive Behaviour
 
    Scene: A conversation between the user and grandma.
-   Grandma keeps asking the same question. The user must
-   drag the reply card to her speech bubble each time.
+   Grandma keeps asking the same question. The user must drag the reply card to her speech bubble each time.
 
    The interaction repeats 5 times with the same question.
-   On the 6th exchange, grandma says something different —
-   a moment of unexpected lucidity that lands harder because
-   of the repetition that preceded it.
+   On the 6th exchange, grandma says something different. A moment of unexpected lucidity that lands harder because of the repetition that preceded it.
 
-   Design rationale — why repetition IS the interaction:
+   Design rationale (why repetition is the interaction):
    The drag gesture is intentionally the same every time.
-   The user performs the identical action over and over,
-   which is exactly what caregivers experience. By the
-   4th or 5th repetition, the user may feel impatience —
-   and that feeling is the point. The final different message
-   reframes everything: she was never just repeating. She
-   was trying to connect.
+   The user performs the identical action over and over, which is exactly what caregivers experience.
+   By the 4th or 5th repetition, the user may feel impatience, and that feeling is the point.
+   The final different message reframes everything: she was never just repeating. She was trying to connect.
 
-   Grandma's character sprite sits on the left.
-   Her speech bubble appears above her.
-   The reply card sits at the bottom right.
-   A drop zone glows above the reply card — drag it up to respond.
+   Grandma's character sprite sits on the left. Her speech bubble appears above her.
+   The reply card sits at the bottom right. A drop zone glows above the reply card — drag it up to respond.
 ============================================================ */
 
 (function () {
@@ -40,7 +32,7 @@
         },
         {
             grandma: '"Did I tell you about the garden?\nThe roses are blooming."',
-            reply:   'Yes, Grandma. They\'re beautiful.',
+            reply:   'Yes, Grandma, you already told me.They\'re beautiful.',
             isLast:  false,
         },
         {
@@ -65,8 +57,13 @@
         },
     ];
 
+    const GRANDMA = {
+        src: 'assets/grandma_character.png',
+        alt: 'Grandma',
+    };
+
     let currentIndex = 0;
-    let locked       = false;
+    let locked = false; // whether finished (completed level)
 
     function initLevel3() {
         const area = document.getElementById('interaction-3');
@@ -83,7 +80,7 @@
             </div>
             <div class="l3-bubble-tail"></div>
           </div>
-          <img class="l3-grandma" src="assets/grandma_character.png" alt="Grandma" />
+          <img class="l3-grandma" src="${GRANDMA.src}" alt="${GRANDMA.alt}" />
         </div>
 
         <!-- Right: reply area -->
@@ -113,7 +110,7 @@
         attachDrag();
     }
 
-    /* Build progress dots */
+    // Build progress dots
     function buildProgress() {
         const container = document.getElementById('l3-progress');
         if (!container) return;
@@ -125,21 +122,21 @@
         });
     }
 
-    /* Show a dialogue step: update bubble text and reply card */
+    // Show a dialogue step: update bubble text and reply card
     function showStep(index) {
-        const entry      = DIALOGUE[index];
+        const entry = DIALOGUE[index];
         const bubbleText = document.getElementById('l3-bubble-text');
-        const replyText  = document.getElementById('l3-reply-text');
-        const bubble     = document.getElementById('l3-bubble');
-        const replyCard  = document.getElementById('l3-reply-card');
-        const dropZone   = document.getElementById('l3-drop-zone');
+        const replyText = document.getElementById('l3-reply-text');
+        const bubble = document.getElementById('l3-bubble');
+        const replyCard = document.getElementById('l3-reply-card');
+        const dropZone = document.getElementById('l3-drop-zone');
 
         if (!bubbleText || !replyText) return;
 
         // Reset reply card position
         replyCard.style.transition = '';
-        replyCard.style.transform  = 'translateY(0)';
-        replyCard.style.opacity    = '1';
+        replyCard.style.transform = 'translateY(0)';
+        replyCard.style.opacity = '1';
         replyCard.classList.remove('l3-card-last');
 
         if (entry.isLast) {
@@ -154,17 +151,17 @@
         bubble.style.transform = 'translateY(6px)';
 
         setTimeout(function () {
-            bubbleText.textContent  = entry.grandma;
-            replyText.textContent   = entry.reply;
+            bubbleText.textContent = entry.grandma;
+            replyText.textContent = entry.reply;
             bubble.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-            bubble.style.opacity    = '1';
-            bubble.style.transform  = 'translateY(0)';
+            bubble.style.opacity = '1';
+            bubble.style.transform = 'translateY(0)';
         }, index === 0 ? 300 : 150);
 
         // Mark current dot active
         document.querySelectorAll('.l3-dot').forEach(function (dot, i) {
             dot.classList.toggle('l3-dot-active', i === index);
-            dot.classList.toggle('l3-dot-done',   i < index);
+            dot.classList.toggle('l3-dot-done', i < index);
         });
 
         // Re-enable drag
@@ -177,18 +174,11 @@
        On release: if overlapping, it "sends" the reply.
        If not: springs back down.
 
-       Design rationale:
-       Dragging upward to reply mirrors the physical gesture of
-       handing something to someone. The direction is deliberate —
-       grandma is above the card spatially, so dragging up feels
-       like reaching toward her.
-
        The card must be dragged to the same target every single time.
-       The repetition of the identical gesture is intentional —
-       it is the experience the interaction is trying to create.
+       The repetition of the identical gesture is intentional — it is the experience the interaction is trying to create.
     */
     function attachDrag() {
-        const card     = document.getElementById('l3-reply-card');
+        const card = document.getElementById('l3-reply-card');
         const dropZone = document.getElementById('l3-drop-zone');
         if (!card || !dropZone) return;
 
@@ -199,7 +189,7 @@
         function onStart(clientY) {
             if (locked) return;
             isDragging = true;
-            startY     = clientY;
+            startY = clientY;
             card.classList.add('l3-card-dragging');
             card.style.transition = '';
         }
@@ -227,21 +217,21 @@
             const zoneRect = dropZone.getBoundingClientRect();
 
             if (window.isOverlapping(cardRect, zoneRect, 0.3)) {
-                // ── CORRECT: reply sent ──
+                // CORRECT: reply sent
                 locked = true;
                 dropZone.classList.add('l3-drop-correct');
 
                 // Card flies up and fades out
                 card.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
-                card.style.transform  = 'translateY(-' + (currentDY + 40) + 'px)';
-                card.style.opacity    = '0';
+                card.style.transform = 'translateY(-' + (currentDY + 40) + 'px)';
+                card.style.opacity = '0';
 
                 setTimeout(function () { advanceDialogue(); }, 500);
 
             } else {
                 // Spring back
                 card.style.transition = 'transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94)';
-                card.style.transform  = 'translateY(0)';
+                card.style.transform = 'translateY(0)';
             }
 
             currentDY = 0;
@@ -287,7 +277,7 @@
         showStep(currentIndex);
     }
 
-    /* ── STYLES ── */
+    // Styles
     function injectStyles() {
         if (document.getElementById('l3-styles')) return;
         const s = document.createElement('style');
@@ -332,7 +322,7 @@
 	        min-height: 96px;
 	        display: flex;
 	        align-items: center;
-	        transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.5s ease;
+	        transition: opacity 0.5s ease, transform 0.5s ease;
 	      }
 
       /* Last message: slightly warmer border */
@@ -366,7 +356,6 @@
 	        height: 184px;
 	        width: auto;
 	        object-fit: contain;
-	        filter: drop-shadow(0 2px 8px rgba(0,0,0,0.12));
 	      }
 
       /* ── RIGHT: reply area ── */
@@ -393,7 +382,6 @@
 	        border-radius: 50%;
 	        border: 1.5px solid var(--border);
 	        background: transparent;
-	        transition: background 0.3s ease, border-color 0.3s ease;
 	      }
 
       .l3-dot.l3-dot-active {
@@ -449,14 +437,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-        transition: box-shadow 0.15s ease, border-color 0.3s ease;
-      }
-
-      .l3-reply-card:hover {
-        box-shadow: 0 4px 14px rgba(0,0,0,0.1);
-        border-color: var(--accent);
-      }
+	      }
 
       .l3-reply-card.l3-card-dragging {
         cursor: grabbing;

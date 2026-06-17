@@ -1,55 +1,40 @@
 /* ============================================================
-   level2.js — Spatial Disorientation / 空间迷失
+   level2.js — Spatial Disorientation
 
-   Scene: An isometric neighbourhood map. Grandma is lost
-   and cannot find her way home despite having lived here
-   for decades.
+   Scene: An neighbourhood map. Grandma is lost and cannot find her way home despite having lived here for decades.
 
    Mechanic:
-   A series of waypoints are placed along a dotted path on
-   the map. The user drags grandma from waypoint to waypoint,
-   one at a time. Each waypoint lights up (fills solid) when
-   she arrives. The final destination is her home.
+   A series of waypoints are placed along a dotted path on the map. The user drags grandma from waypoint to waypoint, one at a time.
+   Each waypoint lights up (fills solid) when she arrives. The final destination is her home.
 
-   Design rationale — why drag fits this context:
+   Design rationale:
    The user physically guides grandma through the map.
-   This is not a click — it requires continuous effort and
-   attention, mirroring the exhausting experience of leading
-   someone with Alzheimer's through a familiar place that
-   has become unrecognisable to them. The user cannot rush:
-   grandma must be brought to each stop in order.
-
-   Fog of confusion:
-   A subtle blur/desaturation overlay covers the map,
-   which lifts slightly as grandma gets closer to home.
-   This reflects the symptom: the world feels muffled and
-   wrong, even though it is objectively familiar.
+   This is not a click, it requires continuous effort and attention, mirroring the exhausting experience of leading someone with Alzheimer's through a familiar place that has become unrecognisable to them.
+   The user cannot rush: grandma must be brought to each stop in order.
 ============================================================ */
 
 (function () {
     'use strict';
 
-    /* ── WAYPOINTS ──
+    /* ── Waypoints ──
        Positions as % of the scene container (matches image proportions).
        Grandma starts at WAYPOINTS[0] and must reach each in order.
        The final waypoint is "home".
-
-       Calibrated to image3 (the reference screenshot):
-       - Start: bottom-centre of map
-       - WP1:   park entrance, lower-left
-       - WP2:   centre crossroads
-       - WP3:   junction beside pharmacy
-       - Home:  Grandma's Home, upper-left
     */
     const WAYPOINTS = [
-        { x: 46,   y: 97,   label: 'Start',    isHome: false },
-        { x: 60,   y: 83,   label: 'Cafe',     isHome: false },
-        { x: 44,   y: 56, label: 'Park',     isHome: false },
-        { x: 55.5, y: 44,   label: 'Junction', isHome: false },
-        { x: 44, y: 31.5, label: 'Home',     isHome: true  },
+        { x: 44,   y: 98,   isHome: false },
+        { x: 62,   y: 83,   isHome: false },
+        { x: 42,   y: 59,   isHome: false },
+        { x: 56.4, y: 44,   isHome: false },
+        { x: 44,   y: 31.5, isHome: true  },
     ];
 
-    const GRANDMA_SIZE  = 4;   // % width of grandma sprite
+    const GRANDMA = {
+        src: 'assets/grandma_character.png',
+        alt: 'Grandma',
+        size: 4,
+    };
+
     const SNAP_RADIUS   = 8;   // % — how close grandma must be to a waypoint to snap
     let currentTarget   = 1;   // index of next waypoint to reach (start at 1, skip WP0)
     let grandmaEl       = null;
@@ -59,18 +44,12 @@
     function initLevel2() {
         const area = document.getElementById('interaction-2');
         if (!area) return;
-
-        area.innerHTML = `<div class="l2-scene" id="l2-scene">
-      <div class="l2-fog" id="l2-fog"></div>
-    </div>`;
-
+        area.innerHTML = `<div class="l2-scene" id="l2-scene"></div>`;
         injectStyles();
-
         const scene = document.getElementById('l2-scene');
 
-        // ── Draw dotted path line (SVG overlay) ──
-        // Connects all waypoints visually so the route is clear.
-        // Dashed stroke mirrors the "uncertain path" metaphor.
+        // Draw dotted path line (SVG overlay) -> connects all waypoints visually so the route is clear.
+        // I used Chatgpt to teach me how to draw dotted line, and it guided me to learn it at mdn doc(Web/SVG/Reference/Element/svg)
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('class', 'l2-path-svg');
         svg.setAttribute('viewBox', '0 0 100 100');
@@ -83,60 +62,49 @@
         svg.appendChild(polyline);
         scene.appendChild(svg);
 
-        // ── Create waypoint dots ──
+        // Create waypoint dots
         WAYPOINTS.forEach(function (wp, i) {
             const dot = document.createElement('div');
             dot.className = 'l2-waypoint' + (wp.isHome ? ' l2-waypoint-home' : '');
-            dot.id        = 'l2-wp-' + i;
+            dot.id = 'l2-wp-' + i;
             dot.style.left = wp.x + '%';
-            dot.style.top  = wp.y + '%';
+            dot.style.top = wp.y + '%';
 
             if (i === 0) {
                 // Start: filled immediately (already visited)
                 dot.classList.add('l2-wp-visited');
             }
 
-            if (wp.isHome) {
-                // Home marker: heart icon inside
-                dot.innerHTML = '<span class="l2-home-icon">♥</span>';
-            }
-
             scene.appendChild(dot);
             waypointEls.push(dot);
         });
 
-        // ── Create grandma character ──
+        // Create grandma character
         grandmaEl = document.createElement('img');
         grandmaEl.className = 'l2-grandma';
-        grandmaEl.id        = 'l2-grandma';
-        grandmaEl.src       = 'assets/grandma_character.png';
-        grandmaEl.alt       = 'Grandma';
+        grandmaEl.id = 'l2-grandma';
+        grandmaEl.src = GRANDMA.src;
+        grandmaEl.alt = GRANDMA.alt;
         grandmaEl.draggable = false;
-        grandmaEl.style.width = GRANDMA_SIZE + '%';
-        grandmaEl.style.left  = WAYPOINTS[0].x + '%';
-        grandmaEl.style.top   = WAYPOINTS[0].y + '%';
+        grandmaEl.style.width = GRANDMA.size + '%';
+        grandmaEl.style.left = WAYPOINTS[0].x + '%';
+        grandmaEl.style.top = WAYPOINTS[0].y + '%';
         scene.appendChild(grandmaEl);
 
         attachGrandmaDrag();
-        updateFog(0);
     }
 
-    /* ── GRANDMA DRAG LOGIC ──
+    /* ── Grandma Drag Logic ──
        Grandma can be dragged freely across the map.
-       On release, check if she is close enough to the
-       NEXT waypoint (currentTarget).
+       On release, check if she is close enough to the NEXT waypoint (currentTarget).
 
        If yes: snap her to it, mark it visited, advance target.
+       If no: spring back to the PREVIOUS waypoint position (the last confirmed stop). This prevents skipping steps.
        If she reaches home: trigger level complete.
 
-       If no: spring back to the PREVIOUS waypoint position
-       (the last confirmed stop). This prevents skipping steps.
-
        Design rationale for "only next waypoint" rule:
-       The user cannot drag grandma directly to the end —
-       they must accompany her through each stop. This enforces
-       the feeling of slowly, carefully guiding someone who
-       cannot navigate alone.
+       The user cannot drag grandma directly to the end — they must accompany her through each stop.
+       This enforces the feeling of slowly, carefully guiding someone who cannot navigate alone.
     */
     function attachGrandmaDrag() {
         if (!grandmaEl) return;
@@ -156,17 +124,17 @@
 
         function onMove(clientX, clientY) {
             if (!isDragging) return;
-            const scene  = document.getElementById('l2-scene');
-            const sr     = scene.getBoundingClientRect();
-            const pctX   = ((clientX - offsetX - sr.left) / sr.width)  * 100;
-            const pctY   = ((clientY - offsetY - sr.top)  / sr.height) * 100;
+            const scene = document.getElementById('l2-scene');
+            const sr = scene.getBoundingClientRect();
+            const pctX = ((clientX - offsetX - sr.left) / sr.width)  * 100;
+            const pctY = ((clientY - offsetY - sr.top)  / sr.height) * 100;
 
             grandmaEl.style.left = pctX + '%';
-            grandmaEl.style.top  = pctY + '%';
+            grandmaEl.style.top = pctY + '%';
 
             // Highlight next target while dragging near it
             const target = WAYPOINTS[currentTarget];
-            const dist   = Math.hypot(pctX - target.x, pctY - target.y);
+            const dist = Math.hypot(pctX - target.x, pctY - target.y);
             const wpEl   = waypointEls[currentTarget];
             if (wpEl) {
                 wpEl.classList.toggle('l2-wp-near', dist < SNAP_RADIUS * 1.8);
@@ -180,12 +148,12 @@
             grandmaEl.style.zIndex = 10;
 
             const scene = document.getElementById('l2-scene');
-            const sr    = scene.getBoundingClientRect();
-            const pctX  = ((clientX - offsetX - sr.left) / sr.width)  * 100;
-            const pctY  = ((clientY - offsetY - sr.top)  / sr.height) * 100;
+            const sr = scene.getBoundingClientRect();
+            const pctX = ((clientX - offsetX - sr.left) / sr.width)  * 100;
+            const pctY = ((clientY - offsetY - sr.top)  / sr.height) * 100;
 
             const target = WAYPOINTS[currentTarget];
-            const dist   = Math.hypot(pctX - target.x, pctY - target.y);
+            const dist = Math.hypot(pctX - target.x, pctY - target.y);
 
             // Remove near highlight
             if (waypointEls[currentTarget]) {
@@ -193,13 +161,9 @@
             }
 
             if (dist <= SNAP_RADIUS) {
-                // ── CORRECT: reached next waypoint ──
+                // CORRECT: reached next waypoint ──
                 snapToWaypoint(currentTarget);
                 currentTarget++;
-
-                // Update fog: lifts as grandma gets closer to home
-                const progress = currentTarget / (WAYPOINTS.length - 1);
-                updateFog(progress);
 
                 if (currentTarget >= WAYPOINTS.length) {
                     // All waypoints reached — level complete
@@ -209,7 +173,7 @@
                     }, 800);
                 }
             } else {
-                // ── WRONG: spring back to last confirmed position ──
+                // WRONG: spring back to last confirmed position ──
                 const prev = WAYPOINTS[currentTarget - 1];
                 springTo(prev.x, prev.y);
             }
@@ -242,12 +206,12 @@
         });
     }
 
-    /* Snap grandma to a waypoint position with a quick ease */
+    // Snap grandma to a waypoint position with a quick ease
     function snapToWaypoint(index) {
         const wp = WAYPOINTS[index];
         grandmaEl.style.transition = 'left 0.3s ease, top 0.3s ease';
         grandmaEl.style.left = wp.x + '%';
-        grandmaEl.style.top  = wp.y + '%';
+        grandmaEl.style.top = wp.y + '%';
         setTimeout(function () { grandmaEl.style.transition = ''; }, 320);
 
         // Mark waypoint as visited (fills solid green)
@@ -260,7 +224,7 @@
         }
     }
 
-    /* Spring grandma back to a position */
+    // Spring grandma back to a position
     function springTo(x, y) {
         grandmaEl.style.transition = 'left 0.4s cubic-bezier(0.25,0.46,0.45,0.94), top 0.4s cubic-bezier(0.25,0.46,0.45,0.94)';
         grandmaEl.style.left = x + '%';
@@ -268,26 +232,17 @@
         setTimeout(function () { grandmaEl.style.transition = ''; }, 420);
     }
 
-    /* Update fog overlay opacity based on progress (0 = lost, 1 = home) */
-    function updateFog(progress) {
-        const fog = document.getElementById('l2-fog');
-        if (!fog) return;
-        // Fog starts at 0.35 opacity and lifts to 0 as grandma approaches home
-        const opacity = 0.35 * (1 - progress);
-        fog.style.opacity = opacity;
-    }
-
-    /* ── STYLES ── */
+    // Styles
     function injectStyles() {
         if (document.getElementById('l2-styles')) return;
-        const s = document.createElement('style');
-        s.id = 'l2-styles';
-        s.textContent = `
+	        const s = document.createElement('style');
+	        s.id = 'l2-styles';
+	        s.textContent = `
 
-      /* Scene container */
-      .l2-scene {
-        position: relative;
-        width: 100%;
+	      /* Scene container */
+	      .l2-scene {
+	        position: relative;
+	        width: 100%;
         height: 100%;
         background-image: url('assets/chapter2_bg.png');
         background-size: contain;
@@ -295,20 +250,6 @@
         background-position: center top;
         border-radius: 6px;
         overflow: hidden;
-      }
-
-      /* Fog overlay: desaturates and dims the map.
-         Design rationale: spatial disorientation feels like
-         the familiar becoming strange — muted, unclear.
-         The fog lifts as grandma gets closer to home,
-         reflecting the moment of recognition. */
-      .l2-fog {
-        position: absolute;
-        inset: 0;
-        background: rgba(245, 241, 235, 0.35);
-        pointer-events: none;
-        transition: opacity 1s ease;
-        z-index: 5;
       }
 
       /* SVG path connecting waypoints */
@@ -380,18 +321,6 @@
         background: #8B6F63;
       }
 
-      .l2-home-icon {
-        font-size: 9px;
-        color: white;
-        line-height: 1;
-        opacity: 0;
-        transition: opacity 0.4s ease;
-      }
-
-      .l2-waypoint-home.l2-wp-visited .l2-home-icon {
-        opacity: 1;
-      }
-
       /* Grandma character */
       .l2-grandma {
         position: absolute;
@@ -426,3 +355,15 @@
     }
 
 })();
+
+
+/*
+Image Statement 1 - Spatial disorientation drag navigation map:
+Image generated using AI (ChatGPT / DALL·E via OpenAI)
+Prompt: "black and white isometric neighborhood map with small houses, parks, shops, illustration reference"
+ */
+
+/*
+Image Statement 2 - Grandma character:
+Ido Yehimovitz(2016) Grandma's Cats Are Trying To Kill Her![original series], Behance Website, accessed 12 June 2026. https://www.behance.net/gallery/43029131/Grandmas-Cats-Are-Trying-To-Kill-Her
+ */

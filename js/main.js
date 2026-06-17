@@ -1,49 +1,44 @@
-/* ============================================================
-   main.js — FADING
-   
-   Responsibilities:
-   1. Chapter navigation system (show/hide chapters)
-   2. Page-turn drag interaction (drag upward to advance)
-   3. Feedback panel reveal system
-   4. Global state management
-   
-   Design rationale for drag-to-advance:
-   A button would let users click past content too quickly.
-   A drag gesture requires a deliberate physical commitment —
-   mirroring the effort of engaging with difficult subject matter.
-   The threshold is intentionally low (60px) so it's accessible,
-   but the gesture still feels intentional.
-============================================================ */
-
 (function () {
   'use strict';
 
-  // ── STATE ──
+  /* =========================
+   State management
+   ========================= */
+
   // Tracks which chapter is active and which levels are complete.
+  /*
+  Global state management:
+  A shared state object tracks progress across the experience.
+  This includes the currently visible chapter and completed interactions.
+  Using a central state system prevents repeated triggers (for example, feedback panels opening multiple times) and makes chapter progression easier to manage.
+
+  Future benefit:
+  If the project expanded into a larger interactive website, this shared state system could support saving progress, branching experiences, or revisiting chapters.
+  */
   const state = {
     currentChapter: 0,
     totalChapters: 6,       // 0=intro, 1-4=levels, 5=ending
+    // A value in the set may only occur once -> This is used to record which levels have been completed, thus preventing feedback from being triggered repeatedly
+    // mdn doc: Web/JavaScript/Reference/Global_Objects/Set
     completedLevels: new Set(),
   };
 
-  // ── CHAPTER MANAGEMENT ──
 
-  /**
-   * Show a specific chapter by index.
-   *
-   * Special case — intro (0) → chapter 1:
-   *   1. Intro content flies upward and fades out (0.6s)
-   *   2. Chapter 1 becomes active with transparent background
-   *   3. Narration overlay fades in centered (blank page feel)
-   *   4. Narration rises and fades out; chapter-inner fades in
-   *
-   * All other transitions: standard cross-fade.
-   *
-   * Design rationale:
-   * The upward exit of the intro text mirrors the drag gesture
-   * the user just performed — the content follows the direction
-   * of the hand. The blank-page pause before the narration
-   * ensures the patient's words land before the scene appears.
+  /* =========================
+  Chapter Management
+  ========================= */
+
+  /*
+   Show a specific chapter by index.
+
+   All chapter transitions use the same pacing:
+   1. Current chapter fades/slides out
+   2. Next chapter fades in as a blank page
+   3. Narration appears centered
+   4. Narration rises away while the scene fades in
+
+   Design rationale:
+   A consistent transition language makes the experience feel less like separate mini-games and more like one continuous emotional journey.
    */
   function goToChapter(index) {
     if (index < 0 || index >= state.totalChapters) return;
@@ -53,62 +48,31 @@
 
     if (!next || current === next) return;
 
-    const isIntroToOne = (state.currentChapter === 0 && index === 1);
-
-    if (isIntroToOne) {
-      // ── SPECIAL TRANSITION: intro → chapter 1 ──
-
-      // Step 1: fly intro content upward
-      const introContent = document.getElementById('intro-content');
-      if (introContent) {
-        introContent.classList.add('intro-exit');
-      }
-
-      // Step 2: after intro exits, swap chapters silently
+    if (current) {
+      current.classList.add('exiting');
+      current.classList.remove('active');
+      // setTimeout() -> function() will be executed in 4s
+      // mdn doc: Web/API/Window/setTimeout
       setTimeout(function () {
-        current.classList.add('exiting');
-        current.classList.remove('active');
-
-        // Chapter 1 starts fully transparent (no flash)
-        next.style.opacity = '0';
-        next.classList.add('active');
-        state.currentChapter = index;
-        prepareChapterStage(next);
-
-        // Fade chapter 1 background in gently
-        setTimeout(function () {
-          next.style.transition = 'opacity 0.6s ease';
-          next.style.opacity    = '1';
-          setTimeout(function () {
-            next.style.transition = '';
-            next.style.opacity    = '';
-          }, 650);
-        }, 50);
-
-        // Clean up intro
-        setTimeout(function () {
-          current.classList.remove('exiting');
-        }, 400);
-
-      }, 550);
-
-      runChapterIntro(next, 1200, 3200);
-
-    } else {
-      // ── STANDARD TRANSITION: cross-fade ──
-      if (current) {
-        current.classList.add('exiting');
-        current.classList.remove('active');
-        setTimeout(function () {
-          current.classList.remove('exiting');
-        }, 400);
-      }
-
-      next.classList.add('active');
-      state.currentChapter = index;
-      prepareChapterStage(next);
-      runChapterIntro(next, 400, 2400);
+        current.classList.remove('exiting');
+      }, 400);
     }
+
+    next.style.opacity = '0';
+    next.classList.add('active');
+    state.currentChapter = index;
+    prepareChapterStage(next);
+
+    setTimeout(function () {
+      next.style.transition = 'opacity 0.6s ease';
+      next.style.opacity    = '1';
+      setTimeout(function () {
+        next.style.transition = '';
+        next.style.opacity    = '';
+      }, 650);
+    }, 50);
+
+    runChapterIntro(next, 1200, 3200);
   }
 
   function prepareChapterStage(chapterEl) {
@@ -142,9 +106,9 @@
     }, revealDelay);
   }
 
-  /**
-   * Called by individual level scripts when their task is complete.
-   * Reveals the feedback panel, then shows the page-turn handle.
+  /*
+   Called by individual level scripts when their task is complete.
+   Reveals the feedback panel, then shows the page-turn handle.
    */
   function completeLevel(levelNumber) {
     if (state.completedLevels.has(levelNumber)) return;
@@ -181,9 +145,12 @@
   // Expose completeLevel globally so level scripts can call it
   window.completeLevel = completeLevel;
 
-  // ── PAGE-TURN DRAG INTERACTION ──
+
+  /* =========================
+  Page-turn Drag Interaction
+  ========================= */
   // Each .page-turn element is a drag target.
-  // User drags upward >= THRESHOLD px to advance to next chapter.
+  // User drags upward -> THRESHOLD px to advance to next chapter.
 
   const DRAG_THRESHOLD = 60; // px upward drag needed to trigger advance
 
@@ -196,7 +163,9 @@
       let currentDeltaY = 0;
       const targetChapter = parseInt(el.dataset.target, 10);
 
-      // ── MOUSE EVENTS ──
+      /* =========================
+      Mouse events(drag action)
+      ========================= */
       el.addEventListener('mousedown', function (e) {
         isDragging = true;
         startY = e.clientY;
@@ -229,7 +198,9 @@
         currentDeltaY = 0;
       });
 
-      // ── TOUCH EVENTS (mobile support) ──
+      /* =========================
+      Touch Events (mobile support)
+      ========================= */
       el.addEventListener('touchstart', function (e) {
         isDragging = true;
         startY = e.touches[0].clientY;
@@ -259,98 +230,14 @@
       });
     });
   }
+  /*
+   isOverlapping(rect1, rect2, threshold)
+   Returns true if two DOMRects overlap by at least threshold%.
+   Used by level scripts to check if an item landed on a drop zone.
 
-  // ── DRAGGABLE UTILITY ──
-  // Shared drag logic used by all level scripts.
-  // Returns cleanup function to remove listeners.
-
-  /**
-   * makeDraggable(el)
-   * Attaches mouse + touch drag handlers to an element.
-   * Updates element position during drag.
-   * Calls onDrop(x, y) when released, with final position.
-   *
-   * @param {HTMLElement} el - the element to make draggable
-   * @param {Function} onDrop - called with (finalX, finalY) on release
-   */
-  function makeDraggable(el, onDrop) {
-    let isDragging = false;
-    let offsetX = 0;
-    let offsetY = 0;
-
-    function onMouseDown(e) {
-      isDragging = true;
-      const rect = el.getBoundingClientRect();
-      // Offset keeps the grab point relative — feels natural
-      offsetX = e.clientX - rect.left;
-      offsetY = e.clientY - rect.top;
-      el.classList.add('is-dragging');
-      e.preventDefault();
-    }
-
-    function onMouseMove(e) {
-      if (!isDragging) return;
-      const parent = el.parentElement.getBoundingClientRect();
-      el.style.left = (e.clientX - parent.left - offsetX) + 'px';
-      el.style.top  = (e.clientY - parent.top  - offsetY) + 'px';
-    }
-
-    function onMouseUp(e) {
-      if (!isDragging) return;
-      isDragging = false;
-      el.classList.remove('is-dragging');
-      if (typeof onDrop === 'function') {
-        const rect = el.getBoundingClientRect();
-        onDrop(rect.left + rect.width / 2, rect.top + rect.height / 2);
-      }
-    }
-
-    // Touch equivalents
-    function onTouchStart(e) {
-      isDragging = true;
-      const rect = el.getBoundingClientRect();
-      offsetX = e.touches[0].clientX - rect.left;
-      offsetY = e.touches[0].clientY - rect.top;
-      el.classList.add('is-dragging');
-    }
-
-    function onTouchMove(e) {
-      if (!isDragging) return;
-      const parent = el.parentElement.getBoundingClientRect();
-      el.style.left = (e.touches[0].clientX - parent.left - offsetX) + 'px';
-      el.style.top  = (e.touches[0].clientY - parent.top  - offsetY) + 'px';
-      e.preventDefault();
-    }
-
-    function onTouchEnd(e) {
-      if (!isDragging) return;
-      isDragging = false;
-      el.classList.remove('is-dragging');
-      if (typeof onDrop === 'function') {
-        const touch = e.changedTouches[0];
-        onDrop(touch.clientX, touch.clientY);
-      }
-    }
-
-    el.addEventListener('mousedown', onMouseDown);
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
-    el.addEventListener('touchstart', onTouchStart, { passive: true });
-    el.addEventListener('touchmove', onTouchMove, { passive: false });
-    el.addEventListener('touchend', onTouchEnd);
-  }
-
-  // Expose makeDraggable globally so level scripts can use it
-  window.makeDraggable = makeDraggable;
-
-  /**
-   * isOverlapping(rect1, rect2, threshold)
-   * Returns true if two DOMRects overlap by at least threshold%.
-   * Used by level scripts to check if an item landed on a drop zone.
-   *
-   * Design rationale: exact center-point detection feels finicky.
-   * Overlap detection is more forgiving and feels more natural —
-   * like actually placing something on a surface.
+   Design rationale: exact center-point detection feels finicky.
+   Overlap detection is more forgiving and feels more natural —
+   like actually placing something on a surface.
    */
   function isOverlapping(rect1, rect2, threshold) {
     threshold = threshold || 0.4; // 40% overlap required by default
@@ -366,7 +253,10 @@
 
   window.isOverlapping = isOverlapping;
 
-  // ── INIT ──
+
+  /* =========================
+   Init
+   ========================= */
   function init() {
     // Show the first chapter
     goToChapter(0);

@@ -4,19 +4,35 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fading — An Alzheimer's Experience</title>
-  <link rel="stylesheet" href="css/reset.css" />
-  <link rel="stylesheet" href="css/style.css" />
-  <script src="js/main.js"></script>
-  <script src="js/level1.js"></script>
-  <script src="js/level2.js"></script>
-  <script src="js/level3.js"></script>
-  <script src="js/level4.js"></script>
+  <link rel="stylesheet" href="style.css" />
+
+  <!--
+  JavaScript structure:
+
+  The project uses five JavaScript files rather than one large script.
+
+  main.js manages the shared systems across the experience, including chapter navigation, drag-to-continue transitions,
+  feedback reveal, and global helper functions.
+
+  Each symptom scene (level1–level4) is separated into its own file.
+  This decision was made for readability and maintainability.
+  Since every chapter represents a different Alzheimer's symptom and contains a different interaction mechanic, separating the logic prevents the codebase from becoming difficult to navigate.
+  -->
+  <script src="js/main.js" defer></script>
+  <script src="js/level1.js" defer></script>
+  <script src="js/level2.js" defer></script>
+  <script src="js/level3.js" defer></script>
+  <script src="js/level4.js" defer></script>
 </head>
 
 <body>
 <div id="app">
 
-  <!-- CHAPTER 0: INTRO -->
+  <!--
+  CHAPTER 0: INTRO
+
+  Include the project name "Fading" and a brief background introduction to tell users the theme of the project and what it is about.
+  -->
   <section class="chapter" id="chapter-intro" data-chapter="0">
     <div class="chapter-inner">
       <div class="intro-content" id="intro-content">
@@ -41,6 +57,26 @@
     </div>
   </section>
 
+  <!--
+  Interactive Chapters (1–4)
+
+  The prototype is structured into four independent interaction chapters, each representing a different symptom associated with Alzheimer's disease.
+  Rather than building one continuous gameplay sequence, each chapter acts as a separate emotional and interactive vignette.
+
+  This structure was chosen because Alzheimer's symptoms are often experienced differently rather than as one singular condition.
+  Misplacement, spatial disorientation, repetition, and memory loss affect everyday life in different ways, so each interaction was designed to communicate a specific emotional experience.
+  The symptoms described in chapters 1-3 are mild symptoms of Alzheimer's disease, while chapter 4 describes moderate symptoms.
+
+  A consistent interaction pattern is used across chapters: narration → guided interaction → feedback + symptom explanation.
+  - narration: introduces Grandma Iris's perspective,
+  - interaction: allows the user to physically participate in a caregiving action,
+  - feedback panel: provides emotional reflection followed by a short symptom explanation.
+
+  The interactions are intentionally simple and guided.
+  The goal of the prototype is not challenge or difficulty, but empathy and understanding.
+  Clear prompts reduce confusion so the user's attention stays on the emotional meaning of the interaction.
+  -->
+
   <!-- CHAPTER 1: MISPLACEMENT -->
   <section class="chapter" id="chapter-1" data-chapter="1">
     <div class="narration-overlay" id="narration-1">
@@ -57,7 +93,7 @@
       <div class="interaction-area" id="interaction-1"></div>
       <div class="feedback-panel hidden" id="feedback-1">
         <p class="feedback-quote">
-          "I was sure I left it right there...<br/>Did someone move it?"
+          "I was sure I left it right there...<br>Did someone move it?"
         </p>
         <div class="feedback-divider"></div>
         <div class="feedback-inner">
@@ -92,7 +128,7 @@
       <div class="interaction-area" id="interaction-2"></div>
       <div class="feedback-panel hidden" id="feedback-2">
         <p class="feedback-quote">
-          "I know this place. I know I know it.<br />Why can't I find it?"
+          "I know this place very well. I know I know it.<br>Why can't I find it?"
         </p>
         <div class="feedback-divider"></div>
         <div class="feedback-inner">
@@ -128,7 +164,7 @@
       <div class="interaction-area" id="interaction-3"></div>
       <div class="feedback-panel hidden" id="feedback-3">
         <p class="feedback-quote">
-          "Sorry, what were we talking about?<br />Oh — did I tell you about the roses?"
+          "Sorry, what were we talking about?<br>Oh — did I tell you about the garden?"
         </p>
         <div class="feedback-divider"></div>
         <div class="feedback-inner">
@@ -153,7 +189,7 @@
     <div class="narration-overlay" id="narration-overlay-4">
       <p class="chapter-number">04</p>
       <p class="narration-text">
-        "I remember our wedding day like it was yesterday.<br />But this morning... I can't..."
+        "I remember when I was a child I liked to draw on the ground in front of my house.<br>But this morning... I can't..."
       </p>
       <p class="narration-sub">Help her place the memories back on the timeline.</p>
     </div>
@@ -161,14 +197,14 @@
       <div class="narration narration-top">
         <p class="chapter-number">04</p>
         <p class="narration-text">
-          "I remember our wedding day like it was yesterday.<br />But this morning... I can't..."
+          "I remember when I was a child I liked to draw on the ground in front of my house.<br>But this morning... I can't..."
         </p>
         <p class="narration-sub">Help her place the memories back on the timeline.</p>
       </div>
       <div class="interaction-area" id="interaction-4"></div>
       <div class="feedback-panel hidden" id="feedback-4">
         <p class="feedback-quote">
-          "I remember you when you were small.<br />What happened to all the years between?"
+          "I remember you when you were small.<br>What happened to all the years between?"
         </p>
         <div class="feedback-divider"></div>
         <div class="feedback-inner">
@@ -193,11 +229,11 @@
     <div class="chapter-inner">
       <div class="ending-content">
         <p class="ending-text">
-          She looks at you and smiles.<br />
+          She looks at you and smiles.<br>
           For a moment, she knows exactly who you are.
         </p>
         <p class="ending-note">
-          44 million people worldwide live with dementia.<br />
+          More than 55 million people worldwide live with dementia, of whom an estimated 60% to 70% have Alzheimer's disease.<br>
           Most are cared for at home, by family.
         </p>
         <a class="ending-link" href="https://www.alzint.org" target="_blank" rel="noopener">
@@ -210,3 +246,5 @@
 </div>
 </body>
 </html>
+
+<!-- I used ChatGPT (OpenAI 2026) to generate all the image materials that appear in my entire webpage. -->

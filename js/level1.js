@@ -1,53 +1,55 @@
 /* ============================================================
-   level1.js — Misplacement / 物品错位
+   level1.js — Misplacement
 
    Scene: An illustrated living room. Three objects are misplaced:
      - Remote → floor by sofa right  (belongs on coffee table)
      - Shoes  → floor by sofa left   (belongs on shoe rack)
      - Keys   → floor center         (belongs on red tray)
 
-   Drop zone positions calibrated to the white dashed outlines
-   painted into the background illustration.
+   Drop zone positions calibrated to the white dashed outlines painted into the background illustration.
 
    Design rationale:
-   The dashed outlines in the illustration act as natural
-   affordances — the user understands where things belong
-   without any UI labels. The drag gesture of "putting
-   something back" physically enacts the caregiver's routine.
-   Spring-back on wrong drops carries no penalty, mirroring
-   the patience required in real caregiving.
+   The dashed outlines in the illustration act as natural affordances,which the user can understand where things belong without any UI labels.
+   The drag gesture of "putting something back" physically enacts the caregiver's routine.
+   Spring-back on wrong drops carries no penalty, mirroring the patience required in real caregiving.
 ============================================================ */
+
+
 
 (function () {
   'use strict';
 
-  let placedCount = 0;
-  const TOTAL_OBJECTS = 3;
+  let placedCount = 0;  // count the correct-placed objects
+  const totalObjects = 3;
 
   const OBJECTS = [
     {
       id:    'remote',
+      src:   'assets/remote.png',
       alt:   'TV remote',
-      initX: 76,   initY: 77,   // floor right of sofa
-      size:  7,
-      dropX: 46.9, dropY: 62.5, // coffee table dashed rect
-      dropW: 10,   dropH: 7,
+      initX: 80, initY: 77,
+      size:  8,
+      dropX: 46.5, dropY: 62, // (correct zone)coffee table dashed rect
+      dropW: 10, dropH: 7,
     },
     {
       id:    'shoes',
+      src:   'assets/shoes.png',
       alt:   'Blue sneakers',
-      initX: 24,    initY: 73,   // floor left of sofa
+      initX: 22,    initY: 73,
       size:  8,
-      dropX: 66, dropY: 43.5, // shoe rack lower shelf
+      rotate: 5,
+      dropX: 68.8, dropY: 43, // shoe rack lower shelf
       dropW: 11,   dropH: 7,
     },
     {
       id:    'keys',
+      src:   'assets/keys.png',
       alt:   'Keys',
-      initX: 58.5,   initY: 38,   // floor center
-      size:  5,
+      initX: 58,   initY: 38,
+      size:  6,
       rotate: -45,
-      dropX: 64,   dropY: 76.5, // red tray on side table
+      dropX: 66,   dropY: 76.5, // red tray on side table
       dropW: 8,    dropH: 6,
     },
   ];
@@ -65,11 +67,10 @@
       const zone = document.createElement('div');
       zone.className = 'l1-drop-zone';
       zone.id = 'l1-zone-' + obj.id;
-      zone.dataset.accepts = obj.id;
-      zone.style.left      = obj.dropX + '%';
-      zone.style.top       = obj.dropY + '%';
-      zone.style.width     = obj.dropW + '%';
-      zone.style.height    = obj.dropH + '%';
+      zone.style.left = obj.dropX + '%';
+      zone.style.top = obj.dropY + '%';
+      zone.style.width = obj.dropW + '%';
+      zone.style.height = obj.dropH + '%';
       zone.style.transform = 'translate(-50%, -50%)';
       scene.appendChild(zone);
     });
@@ -77,14 +78,14 @@
     // Draggable objects
     OBJECTS.forEach(function (obj) {
       const el = document.createElement('img');
-      el.className  = 'l1-object';
-      el.id         = 'l1-obj-' + obj.id;
-      el.src        = 'assets/' + obj.id + '.png';
-      el.alt        = obj.alt;
+      el.className = 'l1-object';
+      el.id = 'l1-obj-' + obj.id;
+      el.src = obj.src;
+      el.alt = obj.alt;
       el.dataset.id = obj.id;
-      el.style.width     = obj.size + '%';
-      el.style.left      = obj.initX + '%';
-      el.style.top       = obj.initY + '%';
+      el.style.width = obj.size + '%';
+      el.style.left = obj.initX + '%';
+      el.style.top = obj.initY + '%';
       el.style.setProperty('--l1-rotation', (obj.rotate || 0) + 'deg');
       el.style.transform = 'translate(-50%, -50%) rotate(var(--l1-rotation))';
       el.draggable = false;
@@ -133,10 +134,10 @@
         zone.classList.add('l1-zone-correct');
         el.style.transition = 'left 0.25s ease, top 0.25s ease';
         el.style.left = objDef.dropX + '%';
-        el.style.top  = objDef.dropY + '%';
+        el.style.top = objDef.dropY + '%';
         setTimeout(function () { el.style.transition = ''; }, 280);
         placedCount++;
-        if (placedCount >= TOTAL_OBJECTS) {
+        if (placedCount >= totalObjects) {
           setTimeout(function () {
             showCompletedScene();
             window.completeLevel(1);
@@ -177,8 +178,8 @@
     s.textContent = `
       .l1-scene {
         position: relative;
-        width: 100%;
-        height: 100%;
+        width: 90%;
+        height: 90%;
         background-image: url('assets/chapter1_bg.png');
         background-size: contain;
         background-repeat: no-repeat;
@@ -238,3 +239,10 @@
   }
 
 })();
+
+
+/*
+Image Statement - Scene 1  Misplaced Objects drag interaction background:
+Image generated using AI (ChatGPT / DALL·E via OpenAI)
+Prompt: "A cozy family living room + a light hand-drawn style + interactive drag-and-drop items(remote, shoes, key) + the dotted line indicates the correct placement of the dragged item. "
+*/
